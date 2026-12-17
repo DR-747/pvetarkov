@@ -23,6 +23,7 @@ a{color:var(--acc)}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#11120c}
 header h1{font-size:30px;letter-spacing:.01em}
 header h1 b{color:var(--acc)}
+header .face{width:34px;height:34px;margin:-2px 0;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--acc);flex:none}
 .tag{font-size:12px;padding:2px 8px;border:1px solid var(--acc);color:var(--acc);border-radius:3px}
 #status{margin-left:auto;font-size:13px;color:var(--mute)}
 #reload{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
@@ -150,6 +151,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 </head>
 <body>
 <header>
+  <img class="face" src="header.jpg" alt="" width="34" height="34">
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
   <span id="status">데이터 불러오는 중…</span><button id="reload" type="button">새로고침</button>
 </header>
