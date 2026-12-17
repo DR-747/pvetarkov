@@ -37,6 +37,9 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;back
 .row select{flex:1;padding:6px 8px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
 .row label{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
 .row input[type=number]{width:58px;padding:4px 6px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
+#clr{padding:2px 8px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer;font-size:12px;color:var(--mute)}
+#clr:hover:not(:disabled){border-color:var(--hot);color:var(--hot)}
+#clr:disabled{opacity:.4;cursor:default}
 #count{font-size:12px;color:var(--mute);margin-left:auto}
 #list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 @media(max-width:900px){#list{max-height:45vh}}
@@ -173,6 +176,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
     <div class="row">
       <label>내 레벨 <input id="fLevel" type="number" min="1" max="99" inputmode="numeric"></label>
       <label><input id="fKappa" type="checkbox"> 카파 필요</label>
+      <button id="clr" type="button" title="지도에 표시한 퀘스트 체크를 모두 해제 (완료 표시는 유지)">선택 초기화</button>
       <span id="count"></span>
     </div>
   </div>
@@ -364,6 +368,7 @@ function renderList(){
   const list=tasks.filter(t=>(!q||t.hay.includes(q))&&(!tr||t.trader.name===tr)&&(!mp||t.mapset.has(mp))&&(!kp||t.kappaRequired)&&facOk(t)&&
     (!st||(st==='checked'?checked.has(t.id):st==='done'?done.has(t.id):st==='todo'?!done.has(t.id):isAvail(t))));
   $('count').textContent=`${list.length}개 · 완료 ${done.size}`;
+  $('clr').disabled=!checked.size;
   $('list').innerHTML=list.map(t=>{const on=checked.has(t.id),dn=done.has(t.id);return `<li data-id="${esc(t.id)}" class="${t.id===active?'on':''}${dn?' done':''}">
     <input type="checkbox" ${on?'checked':''} aria-label="지도에 표시">
     <div class="b"><div class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</div>
@@ -699,6 +704,12 @@ $('list').addEventListener('click',e=>{
   if(e.target.closest('.dn'))toggleDone(li.dataset.id);
   else if(e.target.type==='checkbox')toggle(li.dataset.id);
   else select(li.dataset.id);
+});
+$('clr').addEventListener('click',()=>{
+  if(!checked.size)return;
+  checked.clear();colors={};
+  store.set('pve.checked',[]);store.set('pve.colors',colors);
+  refresh(false);
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('detail').addEventListener('click',e=>{
