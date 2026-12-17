@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>타르코프 PvE 퀘스트 맵</title>
-<meta name="claude:search" content="Escape from Tarkov PvE quest browser. Search quests in Korean or English, read objectives in both languages, tick quests to plot their objective zones and items on interactive maps, with small wiki location photos beside the map. Dark field-map look.">
+<meta name="description" content="Escape from Tarkov PvE 퀘스트 검색, 목표 위치 지도, 필요 아이템 목록">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -17,11 +17,9 @@ h1,h2,h3{font-family:"Barlow Condensed","Noto Sans KR",sans-serif;line-height:1.
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
+
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#11120c}
 header h1{font-size:30px;letter-spacing:.01em}
 header h1 b{color:var(--acc)}
@@ -30,50 +28,35 @@ header h1 b{color:var(--acc)}
 #reload{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
 .app{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 59px)}
 @media(max-width:900px){.app{grid-template-columns:1fr;height:auto}}
-</style>
-<header>
-  <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
-  <span id="status">데이터 불러오는 중…</span><button id="reload" type="button">새로고침</button>
-</header>
-<div class="app">
 
-<style>
 aside{border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel);min-height:0}
 .filters{padding:12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
 .filters input[type=search]{width:100%;padding:10px 12px;font-size:16px;background:#121309;border:1px solid var(--line);border-radius:6px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .row select{flex:1;padding:6px 8px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
 .row label{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
-#count{font-size:12px;color:var(--mute)}
+.row input[type=number]{width:58px;padding:4px 6px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
+#count{font-size:12px;color:var(--mute);margin-left:auto}
 #list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 @media(max-width:900px){#list{max-height:45vh}}
 #list li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid #2a2c22;cursor:pointer}
 #list li:hover{background:#26291e}
 #list li.on{background:#2f3224;box-shadow:inset 3px 0 var(--acc)}
 #list input{width:18px;height:18px;margin-top:3px;accent-color:var(--acc);flex:none;cursor:pointer}
+#list .b{flex:1}
 #list .n{font-weight:500}
 #list .e{font-size:12px;color:var(--mute)}
 #list .m{font-size:11px;color:var(--mute)}
+#list .dn{flex:none;width:26px;height:26px;margin-top:2px;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;color:var(--mute);font-size:13px;line-height:1;padding:0}
+#list .dn:hover{border-color:var(--ok);color:var(--ok)}
+#list li.done .dn{background:var(--ok);border-color:var(--ok);color:#16170f}
+#list li.done .n{text-decoration:line-through;color:var(--mute)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:1px}
-</style>
-<aside>
-  <div class="filters">
-    <input id="q" type="search" placeholder="퀘스트 검색 (한글 / English)" autocomplete="off">
-    <div class="row">
-      <select id="fTrader" aria-label="상인"><option value="">모든 상인</option></select>
-      <select id="fMap" aria-label="지도"><option value="">모든 지도</option></select>
-    </div>
-    <div class="row">
-      <label><input id="fKappa" type="checkbox"> 카파 필요</label>
-      <label><input id="fChecked" type="checkbox"> 체크한 것만</label>
-      <span id="count"></span>
-    </div>
-  </div>
-  <ul id="list"></ul>
-</aside>
 
-<style>
 main{display:grid;grid-template-rows:auto minmax(520px,1fr);min-height:0;overflow:auto}
+.tabs{display:flex;gap:6px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:#11120c}
+.tabs button{padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
+.tabs button.on{background:var(--bg);color:var(--acc);border-color:var(--acc)}
 #detail{padding:16px 20px;border-bottom:1px solid var(--line)}
 #detail h2{font-size:34px}
 #detail .en{color:var(--mute);font-size:17px;margin-top:2px}
@@ -93,13 +76,34 @@ ol.obj .t{font-size:11px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;m
 ol.obj .pin{color:var(--hot)}
 ul.plain{margin:0;padding-left:18px;font-size:14px}
 .empty{color:var(--mute);padding:30px 0}
-.check{display:inline-flex;gap:8px;align-items:center;margin-top:6px;padding:8px 14px;border:1px solid var(--acc);border-radius:6px;cursor:pointer;background:none;font-weight:500}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.check{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid var(--acc);border-radius:6px;cursor:pointer;background:none;font-weight:500}
 .check.on{background:var(--acc);color:#16170f}
-</style>
-<main>
-<section id="detail"><div class="empty">왼쪽에서 퀘스트를 고르세요. 체크박스를 켜면 목표 위치가 아래 지도에 표시됩니다.</div></section>
+.check.ok{border-color:var(--ok)}
+.check.ok.on{background:var(--ok)}
 
-<style>
+#items{padding:14px 20px;border-bottom:1px solid var(--line);max-height:62vh;overflow:auto}
+.ibar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.ibar select,.ibar input[type=search]{padding:6px 8px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.ibar label{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
+#iSum{font-size:12px;color:var(--mute);margin-bottom:8px}
+#items h3{font-size:18px;color:var(--acc);margin:14px 0 6px;letter-spacing:.03em}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;align-items:start}
+.it{background:#1e2017;border:1px solid var(--line);border-radius:6px}
+.it summary{display:flex;gap:8px;align-items:center;padding:6px 8px;cursor:pointer;list-style:none}
+.it summary::-webkit-details-marker{display:none}
+.it[open]{border-color:var(--acc)}
+.it input{width:16px;height:16px;accent-color:var(--ok);flex:none;cursor:pointer}
+.it img{width:32px;height:32px;object-fit:contain;flex:none;background:#0d0e09;border-radius:3px}
+.it .nm{flex:1;font-size:13px;line-height:1.3}
+.it .nm em{font-style:normal;color:var(--mute);font-size:11px}
+.it .ct{font-weight:700;color:var(--acc);white-space:nowrap}
+.it .fir{font-size:10px;padding:0 5px;border:1px solid var(--hot);color:var(--hot);border-radius:3px;flex:none}
+.it .qn{font-size:11px;color:var(--mute);white-space:nowrap}
+.it.have{opacity:.5}
+.it.have .nm{text-decoration:line-through}
+.it ul{margin:0;padding:2px 10px 8px 30px;font-size:12px}
+
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;min-height:520px}
 @media(max-width:700px){.mapwrap{grid-template-columns:1fr}}
 .mapcol{display:grid;grid-template-rows:auto 1fr;min-height:380px}
@@ -126,6 +130,54 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 #lb img{max-width:92vw;max-height:80vh;border-radius:6px}
 #lb p{margin:0;color:var(--ink);max-width:800px;text-align:center}
 </style>
+</head>
+<body>
+<header>
+  <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
+  <span id="status">데이터 불러오는 중…</span><button id="reload" type="button">새로고침</button>
+</header>
+<div class="app">
+<aside>
+  <div class="filters">
+    <input id="q" type="search" placeholder="퀘스트 검색 (한글 / English)" autocomplete="off">
+    <div class="row">
+      <select id="fTrader" aria-label="상인"><option value="">모든 상인</option></select>
+      <select id="fMap" aria-label="지도"><option value="">모든 지도</option></select>
+    </div>
+    <div class="row">
+      <select id="fState" aria-label="상태">
+        <option value="">모든 상태</option><option value="avail">지금 가능</option><option value="todo">미완료</option>
+        <option value="done">완료</option><option value="checked">지도에 표시 중</option>
+      </select>
+      <select id="fFaction" aria-label="진영"><option value="">진영 전체</option><option>BEAR</option><option>USEC</option></select>
+    </div>
+    <div class="row">
+      <label>내 레벨 <input id="fLevel" type="number" min="1" max="99" inputmode="numeric"></label>
+      <label><input id="fKappa" type="checkbox"> 카파 필요</label>
+      <span id="count"></span>
+    </div>
+  </div>
+  <ul id="list"></ul>
+</aside>
+<main>
+<div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="detail">퀘스트 상세</button>
+    <button type="button" data-tab="items">필요 아이템</button>
+  </nav>
+  <section id="detail"><div class="empty">왼쪽에서 퀘스트를 고르세요. 체크박스를 켜면 목표 위치가 아래 지도에 표시되고, ✓ 버튼으로 완료 표시를 합니다.</div></section>
+  <section id="items" hidden>
+    <div class="ibar">
+      <select id="iScope" aria-label="범위">
+        <option value="todo">미완료 퀘스트 전체</option><option value="avail">지금 가능한 퀘스트</option><option value="checked">지도에 표시한 퀘스트</option>
+      </select>
+      <input id="iQ" type="search" placeholder="아이템 검색" autocomplete="off">
+      <label><input id="iHide" type="checkbox"> 확보한 것 숨기기</label>
+    </div>
+    <div id="iSum"></div>
+    <div id="ibody"></div>
+  </section>
+</div>
 <section class="mapwrap">
   <div class="mapcol">
     <div class="mapbar" id="mapbar"></div>
@@ -141,54 +193,94 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 <script>
 {
 const API='https://json.tarkov.dev/pve/';
-const MAPCFG={"streets-of-tarkov":{"transform":[0.38,0,0.38,0],"coordinateRotation":180,"bounds":[[323,-295],[-280,532]],"svgPath":"https://assets.tarkov.dev/maps/svg/StreetsOfTarkov.svg","svgLayer":"Ground_Level","minZoom":1,"maxZoom":5,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor"},{"name":"3rd Floor","svgLayer":"Third_Floor"},{"name":"4th Floor","svgLayer":"Fourth_Floor"},{"name":"5th Floor","svgLayer":"Fifth_Floor"},{"name":"Underground","svgLayer":"Underground_Level"}]},"ground-zero":{"transform":[0.524,167.3,0.524,65.1],"coordinateRotation":180,"bounds":[[249,-124],[-99,364]],"svgPath":"https://assets.tarkov.dev/maps/svg/GroundZero.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/groundzero/main_summer/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/groundzero/2nd/{z}/{x}/{y}.png"},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/groundzero/3rd/{z}/{x}/{y}.png"},{"name":"Garage","svgLayer":"Underground_Level","tilePath":"https://assets.tarkov.dev/maps/groundzero/garage/{z}/{x}/{y}.png"}]},"customs":{"transform":[0.239,168.65,0.239,136.35],"coordinateRotation":180,"bounds":[[698,-307],[-372,237]],"svgPath":"https://assets.tarkov.dev/maps/svg/Customs.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/2nd/{z}/{x}/{y}.png"},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/3rd/{z}/{x}/{y}.png"},{"name":"4th Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/4th/{z}/{x}/{y}.png"},{"name":"Underground","svgLayer":"Underground_Level","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/underground/{z}/{x}/{y}.png"}]},"factory":{"transform":[1.629,119.9,1.629,139.3],"coordinateRotation":90,"bounds":[[77,-64.5],[-65.5,67.4]],"svgPath":"https://assets.tarkov.dev/maps/svg/Factory.svg","svgLayer":"Ground_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/2nd/{z}/{x}/{y}.png"},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/3rd/{z}/{x}/{y}.png"},{"name":"Tunnels","svgLayer":"Basement","tilePath":"https://assets.tarkov.dev/maps/factory/tunnels/{z}/{x}/{y}.png"}]},"icebreaker":{"transform":[2.0,125.0,3.5,91.0],"coordinateRotation":180,"bounds":[[77,-64.5],[-65.5,67.4]],"tilePath":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":5,"layers":[{"name":"Infirmary","tilePath":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png"},{"name":"Helipad","tilePath":"https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png"},{"name":"Gym/Canteen","tilePath":"https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png"},{"name":"Accommodation (lower)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png"},{"name":"Accommodation (mid)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png"},{"name":"Accommodation (upper)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png"},{"name":"Officers' Deck","tilePath":"https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png"},{"name":"Stairs (blocked)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png"},{"name":"Bridge","tilePath":"https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png"},{"name":"Bridge Roof","tilePath":"https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png"},{"name":"Control Room","tilePath":"https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png"},{"name":"Engine Room","tilePath":"https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png"},{"name":"Engine Room (upper)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png"},{"name":"Fuel Pumps (lower)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png"},{"name":"Fuel Pumps","tilePath":"https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png"},{"name":"Storage/Security","tilePath":"https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png"}]},"interchange":{"transform":[0.265,150.6,0.265,134.6],"coordinateRotation":180,"bounds":[[598,-442],[-433,426]],"svgPath":"https://assets.tarkov.dev/maps/svg/Interchange.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/interchange/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"First_Floor"},{"name":"3rd Floor","svgLayer":"Second_Floor"}]},"the-lab":{"transform":[0.575,281.2,0.575,193.7],"coordinateRotation":270,"bounds":[[-80,-477],[-287,-193]],"tilePath":"https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png","tileSize":175,"minZoom":2,"maxZoom":6,"layers":[{"name":"Second Level","tilePath":"https://assets.tarkov.dev/maps/labs_v4/2nd/{z}/{x}/{y}.png"},{"name":"Technical","tilePath":"https://assets.tarkov.dev/maps/labs_v4/technical/{z}/{x}/{y}.png"}]},"the-labyrinth":{"transform":[2.115,85.5,2.115,128.0],"coordinateRotation":270,"bounds":[[-52,-37],[53,76]],"tilePath":"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png","minZoom":1,"maxZoom":6,"layers":[]},"lighthouse":{"transform":[0.2,0,0.2,0],"coordinateRotation":180,"bounds":[[515,-998],[-545,725]],"svgPath":"https://assets.tarkov.dev/maps/svg/Lighthouse.svg","svgLayer":"Ground_Level","minZoom":1,"maxZoom":6,"layers":[]},"reserve":{"transform":[0.395,122.0,0.395,137.65],"coordinateRotation":180,"bounds":[[289,-293],[-303,244]],"svgPath":"https://assets.tarkov.dev/maps/svg/Reserve.svg","svgLayer":"Ground_Level","svgBounds":[[289,-274],[-303,272]],"tilePath":"https://assets.tarkov.dev/maps/reserve/main/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/2nd/{z}/{x}/{y}.png"},{"name":"3rd Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/3rd/{z}/{x}/{y}.png"},{"name":"4th Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/4th/{z}/{x}/{y}.png"},{"name":"5th Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/5th/{z}/{x}/{y}.png"},{"name":"Bunkers","svgLayer":"Bunkers","tilePath":"https://assets.tarkov.dev/maps/reserve/bunkers/{z}/{x}/{y}.png"}]},"shoreline":{"transform":[0.16,83.2,0.16,111.1],"coordinateRotation":180,"bounds":[[504,-415],[-1056,618]],"svgPath":"https://assets.tarkov.dev/maps/svg/Shoreline.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/shoreline/main_summer/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor"},{"name":"3rd Floor","svgLayer":"Third_Floor"},{"name":"Underground","svgLayer":"Underground_Level"}]},"terminal":{"transform":[0.2,0,0.2,0],"coordinateRotation":180,"bounds":[[463,-580],[-433,475]],"svgPath":"https://assets.tarkov.dev/maps/svg/Terminal.svg","svgLayer":"Ground_Level","minZoom":2,"maxZoom":6,"layers":[]},"woods":{"transform":[0.1855,112.95,0.1855,167.85],"coordinateRotation":180,"bounds":[[646,-914],[-761,442]],"svgPath":"https://assets.tarkov.dev/maps/svg/Woods.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/woods/main_0.16/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[]}};
-const ALIAS={'ground-zero-21':'ground-zero','ground-zero-tutorial':'ground-zero','night-factory':'factory'};
+const MAPS_URL='https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json';
+// 예비용 지도 설정. 실행할 때 MAPS_URL에서 최신 설정을 받아 덮어씁니다.
+let MAPCFG={"streets-of-tarkov":{"transform":[0.38,0,0.38,0],"coordinateRotation":180,"bounds":[[323,-295],[-280,532]],"svgPath":"https://assets.tarkov.dev/maps/svg/StreetsOfTarkov.svg","svgLayer":"Ground_Level","minZoom":1,"maxZoom":5,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","extents":[{"height":[10,15]},{"height":[5,10],"bounds":[[[-190,222],[-162,237.5]]]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","extents":[{"height":[15,20]}]},{"name":"4th Floor","svgLayer":"Fourth_Floor","extents":[{"height":[20,25]}]},{"name":"5th Floor","svgLayer":"Fifth_Floor","extents":[{"height":[25,10000]}]},{"name":"Underground","svgLayer":"Underground_Level","extents":[{"height":[-10000,-6]},{"height":[-10000,0],"bounds":[[[-13,-16],[28,33]]]},{"height":[-10000,2],"bounds":[[[151,344],[275,418]]]}]}]},"ground-zero":{"transform":[0.524,167.3,0.524,65.1],"coordinateRotation":180,"bounds":[[249,-124],[-99,364]],"svgPath":"https://assets.tarkov.dev/maps/svg/GroundZero.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/groundzero/main_summer/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/groundzero/2nd/{z}/{x}/{y}.png","extents":[{"height":[28,32.3]},{"height":[26,31],"bounds":[[[98,216],[91,228]]]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/groundzero/3rd/{z}/{x}/{y}.png","extents":[{"height":[32.3,1000]}]},{"name":"Garage","svgLayer":"Underground_Level","tilePath":"https://assets.tarkov.dev/maps/groundzero/garage/{z}/{x}/{y}.png","extents":[{"height":[-1000,21],"bounds":[[[117,-100],[43,190]],[[143,49],[117,80]]]}]}]},"customs":{"transform":[0.239,168.65,0.239,136.35],"coordinateRotation":180,"bounds":[[698,-307],[-372,237]],"svgPath":"https://assets.tarkov.dev/maps/svg/Customs.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/2nd/{z}/{x}/{y}.png","extents":[{"height":[2.7,6.5],"bounds":[[[243,190],[165,125]],[[116,-83],[72,-170]],[[356,-30],[341,-84]],[[334,-52],[321,-59]],[[589,10],[577,-1]],[[580,-104],[532,-134]],[[625,-120],[599,-139]]]},{"height":[5.7,1000],"bounds":[[[580,-104],[532,-134]],[[-199,-90],[-223,-131]],[[239,3],[169,-160]],[[336,-56],[316,-95]],[[584,-46],[556,-92]],[[93,0],[65,-22]]]},{"height":[14,15],"bounds":[[[497,-44],[450,-90]]]},{"height":[3.9,7.6],"bounds":[[[73,57],[22,-38]]]},{"height":[4.4,6.5],"bounds":[[[119,-57],[100,-42]]]},{"height":[4.6,7.9],"bounds":[[[279,-79],[246,-1.4]]]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/3rd/{z}/{x}/{y}.png","extents":[{"height":[5.7,1000],"bounds":[[[243,190],[165,125]]]},{"height":[7.7,11.3],"bounds":[[[73,-73],[22,-38]]]},{"height":[6.7,11.6],"bounds":[[[126,-64],[88,-35]]]},{"height":[8.0,11.1],"bounds":[[[279,-79],[246,-1.4]]]}]},{"name":"4th Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/4th/{z}/{x}/{y}.png","extents":[{"height":[11.2,54.7],"bounds":[[[279,-79],[246,-1.4]]]}]},{"name":"Underground","svgLayer":"Underground_Level","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/underground/{z}/{x}/{y}.png","extents":[{"height":[-1000,0.5],"bounds":[[[635,-137],[620,-125]],[[473,-122],[458,-110]],[[314,-173],[308,-184]],[[349,-88],[323,-32]],[[219,-158],[193,-137]],[[122,-61],[88,-40]]]}]}]},"factory":{"transform":[1.629,119.9,1.629,139.3],"coordinateRotation":90,"bounds":[[77,-64.5],[-65.5,67.4]],"svgPath":"https://assets.tarkov.dev/maps/svg/Factory.svg","svgLayer":"Ground_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/2nd/{z}/{x}/{y}.png","extents":[{"height":[3,6]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/3rd/{z}/{x}/{y}.png","extents":[{"height":[6,10000]}]},{"name":"Tunnels","svgLayer":"Basement","tilePath":"https://assets.tarkov.dev/maps/factory/tunnels/{z}/{x}/{y}.png","extents":[{"height":[-10000,-1]}]}]},"icebreaker":{"transform":[2.0,125.0,3.5,91.0],"coordinateRotation":180,"bounds":[[77,-64.5],[-65.5,67.4]],"tilePath":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":5,"layers":[{"name":"Infirmary","tilePath":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png","extents":[{"height":[18.92,19.56]}]},{"name":"Helipad","tilePath":"https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png","extents":[{"height":[19.57,22.1]}]},{"name":"Gym/Canteen","tilePath":"https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png","extents":[{"height":[22.2,25.2]}]},{"name":"Accommodation (lower)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png","extents":[{"height":[25.3,28.2]}]},{"name":"Accommodation (mid)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png","extents":[{"height":[28.3,31.3]}]},{"name":"Accommodation (upper)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png","extents":[{"height":[31.4,34.4]}]},{"name":"Officers' Deck","tilePath":"https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png","extents":[{"height":[34.5,37.5]}]},{"name":"Stairs (blocked)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png","extents":[{"height":[37.6,40.6]}]},{"name":"Bridge","tilePath":"https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png","extents":[{"height":[40.7,43.7]}]},{"name":"Bridge Roof","tilePath":"https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png","extents":[{"height":[43.8,10000]}]},{"name":"Control Room","tilePath":"https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png","extents":[{"height":[-10000,3.5]}]},{"name":"Engine Room","tilePath":"https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png","extents":[{"height":[3.6,5.6]}]},{"name":"Engine Room (upper)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png","extents":[{"height":[5.7,8.7]}]},{"name":"Fuel Pumps (lower)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png","extents":[{"height":[8.8,11.8]}]},{"name":"Fuel Pumps","tilePath":"https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png","extents":[{"height":[11.9,14.9]}]},{"name":"Storage/Security","tilePath":"https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png","extents":[{"height":[15,18.93]}]}]},"interchange":{"transform":[0.265,150.6,0.265,134.6],"coordinateRotation":180,"bounds":[[598,-442],[-433,426]],"svgPath":"https://assets.tarkov.dev/maps/svg/Interchange.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/interchange/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"First_Floor","extents":[{"height":[25,34],"bounds":[[[120,218],[-222,-327]]]}]},{"name":"3rd Floor","svgLayer":"Second_Floor","extents":[{"height":[34,1000],"bounds":[[[120,218],[-222,-327]]]}]}]},"the-lab":{"transform":[0.575,281.2,0.575,193.7],"coordinateRotation":270,"bounds":[[-80,-477],[-287,-193]],"tilePath":"https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png","tileSize":175,"minZoom":2,"maxZoom":6,"layers":[{"name":"Second Level","tilePath":"https://assets.tarkov.dev/maps/labs_v4/2nd/{z}/{x}/{y}.png","extents":[{"height":[3,10000],"bounds":[[[-101,-422],[-271,-270]]]}]},{"name":"Technical","tilePath":"https://assets.tarkov.dev/maps/labs_v4/technical/{z}/{x}/{y}.png","extents":[{"height":[-10000,-0.9]}]}]},"the-labyrinth":{"transform":[2.115,85.5,2.115,128.0],"coordinateRotation":270,"bounds":[[-52,-37],[53,76]],"tilePath":"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png","minZoom":1,"maxZoom":6,"layers":[]},"lighthouse":{"transform":[0.2,0,0.2,0],"coordinateRotation":180,"bounds":[[515,-998],[-545,725]],"svgPath":"https://assets.tarkov.dev/maps/svg/Lighthouse.svg","svgLayer":"Ground_Level","minZoom":1,"maxZoom":6,"layers":[]},"reserve":{"transform":[0.395,122.0,0.395,137.65],"coordinateRotation":180,"bounds":[[289,-293],[-303,244]],"svgPath":"https://assets.tarkov.dev/maps/svg/Reserve.svg","svgLayer":"Ground_Level","svgBounds":[[289,-274],[-303,272]],"tilePath":"https://assets.tarkov.dev/maps/reserve/main/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/2nd/{z}/{x}/{y}.png","extents":[{"height":[22.1,25.7],"bounds":[[[1,164],[-17,199]]]},{"height":[-3.5,-0.64],"bounds":[[[-77,26],[-177,106]],[[62,59],[51,108]]]},{"height":[-3.5,-0.64],"bounds":[[[-104,-37],[-177,5]]]},{"height":[-3.9,-0.6],"bounds":[[[-47,-47],[-85,-18]]]},{"height":[-4.3,-2.2],"bounds":[[[-19.91,-13],[-78,39]]]},{"height":[-3.8,-1.1],"bounds":[[[99,-50],[-2,7]]]},{"height":[-1.9,11.3],"bounds":[[[191,-175],[137,-120]]]},{"height":[1,8],"bounds":[[[-109,-156],[-119,-147]],[[289,-92],[299,-82]],[[3,-210],[-7,-200]],[[195,-260],[185,-250]],[[276,17],[266,27]]]},{"height":[-4.1,-1.2],"bounds":[[[-128,-139],[-146,-120]]]}]},{"name":"3rd Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/3rd/{z}/{x}/{y}.png","extents":[{"height":[25.7,29.3],"bounds":[[[1,164],[-17,199]]]},{"height":[-0.64,2.23],"bounds":[[[-77,26],[-177,106]]]},{"height":[-0.64,2.23],"bounds":[[[-104,-37],[-177,5]]]},{"height":[-0.6,10],"bounds":[[[-47,-47],[-85,-18]]]},{"height":[-2.2,2.14],"bounds":[[[-19.91,-13],[-78,39]]]},{"height":[-1.1,1.6],"bounds":[[[99,-50],[-2,7]]]}]},{"name":"4th Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/4th/{z}/{x}/{y}.png","extents":[{"height":[29.3,36],"bounds":[[[1,164],[-17,199]]]},{"height":[2.23,5],"bounds":[[[-77,26],[-177,106]]]},{"height":[2.15,6.6],"bounds":[[[-19.91,-13],[-78,39]]]},{"height":[1.6,4.7],"bounds":[[[99,-50],[-2,7]]]}]},{"name":"5th Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/5th/{z}/{x}/{y}.png","extents":[{"height":[5,9.5],"bounds":[[[-77,26],[-177,106]]]}]},{"name":"Bunkers","svgLayer":"Bunkers","tilePath":"https://assets.tarkov.dev/maps/reserve/bunkers/{z}/{x}/{y}.png","extents":[{"height":[-10000,-7.27],"bounds":[[[128,-208],[18,-33]],[[-46,-42],[-176,127]]]},{"height":[-10000,-12],"bounds":[[[-40,124],[-124,189]]]},{"height":[-10000,18],"bounds":[[[23,173],[-65,189]]]},{"height":[-7.27,-3.2],"bounds":[[[74,-196],[19,-149]]]},{"height":[-11,-4.6],"bounds":[[[-246,-79],[-274,-53]],[[238,-26],[126,45]]]}]}]},"shoreline":{"transform":[0.16,83.2,0.16,111.1],"coordinateRotation":180,"bounds":[[504,-415],[-1056,618]],"svgPath":"https://assets.tarkov.dev/maps/svg/Shoreline.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/shoreline/main_summer/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","extents":[{"height":[-1,2]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","extents":[{"height":[2,1000]}]},{"name":"Underground","svgLayer":"Underground_Level","extents":[{"height":[-1000,-5],"bounds":[[[-137,-68],[-237,-104]],[[-234,-134],[-268,-163]]]}]}]},"terminal":{"transform":[0.2,0,0.2,0],"coordinateRotation":180,"bounds":[[463,-580],[-433,475]],"svgPath":"https://assets.tarkov.dev/maps/svg/Terminal.svg","svgLayer":"Ground_Level","minZoom":2,"maxZoom":6,"layers":[]},"woods":{"transform":[0.1855,112.95,0.1855,167.85],"coordinateRotation":180,"bounds":[[646,-914],[-761,442]],"svgPath":"https://assets.tarkov.dev/maps/svg/Woods.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/woods/main_0.16/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[]}};
+const ALIAS={'ground-zero-21':'ground-zero','ground-zero-tutorial':'ground-zero','night-factory':'factory','the-lab-dark':'the-lab'};
 const COLORS=['#e2683c','#5fb3d9','#8fb36b','#d9c27a','#c776d1','#ef4f6b','#4fd1b0','#f0a640','#8e8cf0','#e8e8e8'];
-const TYPE={visit:'방문',mark:'마킹',plantItem:'아이템 설치',plantQuestItem:'퀘스트 아이템 설치',giveItem:'아이템 전달',findItem:'아이템 찾기',findQuestItem:'퀘스트 아이템 획득',giveQuestItem:'퀘스트 아이템 전달',shoot:'처치',extract:'탈출',useItem:'아이템 사용',buildWeapon:'총기 조립',experience:'경험',skill:'스킬',traderLevel:'상인 레벨',traderStanding:'상인 평판',taskStatus:'퀘스트 상태',sellItem:'판매',playerLevel:'플레이어 레벨'};
+const TYPE={visit:'방문',mark:'마킹',plantItem:'아이템 설치',plantQuestItem:'퀘스트 아이템 설치',giveItem:'아이템 전달',findItem:'아이템 찾기',findQuestItem:'퀘스트 아이템 획득',giveQuestItem:'퀘스트 아이템 전달',shoot:'처치',extract:'탈출',useItem:'아이템 사용',buildWeapon:'총기 조립',experience:'경험',skill:'스킬',traderLevel:'상인 레벨',traderStanding:'상인 평판',taskStatus:'퀘스트 상태',sellItem:'판매',playerLevel:'플레이어 레벨',globalVariable:'조건',dialogue:'대화'};
 const STATUS={complete:'완료',active:'진행 중',failed:'실패'};
+const CMP={'>=':'이상','<=':'이하','<':'미만','>':'초과'};
+const FLOOR={'2nd Floor':'2층','3rd Floor':'3층','4th Floor':'4층','5th Floor':'5층','Underground':'지하','Garage':'주차장','Tunnels':'터널','Bunkers':'벙커','Second Level':'2층','Technical':'기술층'};
+const floorName=n=>FLOOR[n]||n;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ICON=id=>`https://assets.tarkov.dev/${id}-icon.webp`;
 
 const MAPIDS={'55f2d3fd4bdc2d5f408b4567':'factory','56f40101d2720b2a4d8b45d6':'customs','5704e3c2d2720bac5b8b4567':'woods','5704e4dad2720bb55b8b4567':'lighthouse','5704e554d2720bac5b8b456e':'shoreline','5704e5fad2720bc05b8b4567':'reserve','5714dbc024597771384a510d':'interchange','5714dc692459777137212e12':'streets-of-tarkov','59fc81d786f774390775787e':'night-factory','5b0fc42d86f7744a585f9105':'the-lab','653e6760052c01c1c805532f':'ground-zero','65b8d6f5cdde2479cb2a3125':'ground-zero-21','65cc8f81a9aac3e77d0cfd3e':'terminal','6733700029c367a3d40b02af':'the-labyrinth','68236e8153654e8c1200798a':'ground-zero-tutorial','69af492a4819ea4ba10a69c5':'icebreaker','6a294a5b5eb5f9a1700417b7':'the-lab-dark'};
-Object.assign(ALIAS,{'the-lab-dark':'the-lab'});
 const mkey=id=>{const n=MAPIDS[id];return n?(ALIAS[n]||n):null};
 
-let tasks=[],byId={},maps={},checked=new Set(store.get('pve.checked',[])),active=store.get('pve.active',null);
-let curMap=store.get('pve.map',null),lmap=null,markerLayer=null,svgEl=null,tileOver=null,markersByObj={};
-try{localStorage.removeItem('pve.cache')}catch{}
+let tasks=[],byId={},maps={};
+const checked=new Set(store.get('pve.checked',[])),done=new Set(store.get('pve.done',[])),have=new Set(store.get('pve.have',[]));
+let colors=store.get('pve.colors',{}),active=store.get('pve.active',null),tab=store.get('pve.tab','detail');
+let curMap=store.get('pve.map',null),curFloor=-1,lmap=null,markerLayer=null,svgEl=null,tileOver=null,markersByObj={},marks=[],drawTok=0;
 if(curMap&&MAPIDS[curMap])curMap=mkey(curMap);
+$('fLevel').value=store.get('pve.level','');$('fFaction').value=store.get('pve.faction','');$('iScope').value=store.get('pve.scope','todo');
 
-async function getJSON(name,force,done){
+async function getJSON(name,force,tick){
   const r=await fetch(API+name,{cache:force?'reload':'default'});
   if(!r.ok)throw new Error(name+' '+r.status);
-  const j=await r.json();done();return j.data;
+  const j=await r.json();tick();return j.data;
+}
+
+// tarkov.dev의 maps.json을 이 페이지가 쓰는 모양으로 바꿉니다.
+function cfgFrom(groups){
+  const pick=(o,ks)=>Object.fromEntries(ks.filter(k=>o[k]!=null).map(k=>[k,o[k]]));
+  const out={};
+  for(const g of groups){
+    const v=(g.maps||[]).find(m=>m.projection==='interactive');if(!v)continue;
+    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom']),
+      layers:(v.layers||[]).map(l=>pick(l,['name','svgLayer','tilePath','extents']))};
+  }
+  return out;
+}
+async function loadMapCfg(){
+  try{
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
+    const r=await fetch(MAPS_URL,{signal:c.signal});clearTimeout(tm);
+    if(!r.ok)return;
+    const cfg=cfgFrom(await r.json());
+    if(cfg.customs?.transform&&Object.keys(cfg).length>=10)MAPCFG=cfg;
+  }catch{}
 }
 
 async function load(force){
   const files=['tasks','tasks_ko','tasks_en','maps_ko','maps_en','traders_ko','traders_en','items_ko','items_en'];
   let n=0;const tick=()=>{$('status').textContent=`데이터 불러오는 중… ${++n}/${files.length}`};
   $('status').textContent=`데이터 불러오는 중… 0/${files.length}`;
+  const mapCfg=loadMapCfg();
   const [raw,tko,ten,mko,men,rko,ren,iko,ien]=await Promise.all(files.map(f=>getJSON(f,force,tick)));
+  await mapCfg;
   const ko={...ien,...ren,...men,...ten,...iko,...rko,...mko,...tko},en={...ien,...ren,...men,...ten};
   const K=v=>ko[v]??en[v]??v,E=v=>en[v]??v;
   const item=id=>({id,name:K(id+' Name')});
-  const qItems=raw.questItems||{};
+  const qItems=raw.questItems||{},achs=raw.achievements||{};
   const trader=id=>({id,name:K(id+' Nickname'),en:E(id+' Nickname')});
   maps={};
   for(const [id,nm] of Object.entries(MAPIDS)){const k=mkey(id);if(!MAPCFG[k]||maps[k])continue;if(nm!==k&&Object.values(MAPIDS).includes(k))continue;
     maps[k]={id:k,name:K(id+' Name'),en:E(id+' Name'),cfg:MAPCFG[k]}}
   const rawTasks=Object.values(raw.tasks);
   const taskName={};rawTasks.forEach(t=>taskName[t.id]=K(t.name));
+  const tref=id=>({id,name:taskName[id]||id});
+  const rewards=x=>({
+    items:(x?.items||[]).map(i=>({count:i.count??1,item:item(i.item)})),
+    traderStanding:(x?.traderStanding||[]).map(s=>({standing:s.standing,trader:trader(s.trader)})),
+    offerUnlock:(x?.offerUnlock||[]).map(u=>({level:u.level,trader:trader(u.trader),item:item(u.item)})),
+    skills:(x?.skillLevelReward||[]).map(s=>({skill:s.skill,level:s.level})),
+    crafts:(x?.craftUnlock||[]).map(c=>({item:item(c.item),count:c.count})),
+    custom:(x?.customization||[]).map(c=>ko[c.name]??en[c.name]??''),
+    achievements:(x?.achievement||[]).map(a=>{const k=achs[a]?.name;return (k&&(ko[k]??en[k]))||''}),
+    traderUnlock:(x?.traderUnlock||[]).map(trader)});
   tasks=rawTasks.map(r=>{
     const mk=r.map&&mkey(r.map);
     const t={id:r.id,name:K(r.name),en:E(r.name),normalizedName:r.normalizedName||'',wikiLink:r.wikiLink,minPlayerLevel:r.minPlayerLevel,experience:r.experience,
       kappaRequired:r.kappaRequired,lightkeeperRequired:r.lightkeeperRequired,factionName:r.factionName,
       trader:trader(r.trader),map:mk&&maps[mk]?{id:mk,name:maps[mk].name}:null,
-      taskRequirements:(r.taskRequirements||[]).map(q=>({task:{id:q.task,name:taskName[q.task]||q.task},status:q.status||[]})),
-      finishRewards:{items:(r.finishRewards?.items||[]).map(i=>({count:i.count,item:item(i.item)})),
-        traderStanding:(r.finishRewards?.traderStanding||[]).map(s=>({standing:s.standing,trader:trader(s.trader)})),
-        offerUnlock:(r.finishRewards?.offerUnlock||[]).map(u=>({level:u.level,trader:trader(u.trader),item:item(u.item)}))}};
+      taskRequirements:(r.taskRequirements||[]).map(q=>({task:tref(q.task),status:q.status||[]})),
+      traderRequirements:(r.traderRequirements||[]).map(q=>({trader:trader(q.trader),type:q.requirementType,cmp:q.compareMethod,value:q.value})),
+      failConditions:(r.failConditions||[]).map(f=>({type:f.type,task:f.task?tref(f.task):null,status:f.status||[]})),
+      startRewards:rewards(r.startRewards),finishRewards:rewards(r.finishRewards)};
     t.traderEn=t.trader.en;
     t.objectives=(r.objectives||[]).map(o=>({id:o.id,type:o.type,optional:o.optional,description:K(o.description),en:E(o.description),
       count:o.count,foundInRaid:o.foundInRaid,
@@ -199,51 +291,99 @@ async function load(force){
       targetNames:(o.targetNames||[]).map(K),
       exitName:o.exitName?K(o.exitName):null,
       requiredKeys:(o.requiredKeys||[]).map(g=>g.map(item)),
-      zones:o.zones||[],possibleLocations:o.possibleLocations||[]}));
+      maps:o.maps||[],zones:o.zones||[],possibleLocations:o.possibleLocations||[]}));
     t.pts=[];const seen=new Set();
     const add=(o,mapId,p,outline,kind)=>{const k=mkey(mapId);if(!k||!p)return;const sig=o.id+k+p.x.toFixed(1)+p.z.toFixed(1);if(seen.has(sig))return;seen.add(sig);t.pts.push({o,map:k,p,outline,kind})};
     t.objectives.forEach(o=>{
       o.zones.forEach(z=>add(o,z.map,z.position,z.outline,'zone'));
       o.possibleLocations.forEach(l=>(l.positions||[]).forEach(p=>add(o,l.map,p,null,'item')));
     });
+    // 지도 필터용: 좌표가 없어도 목표에 지도가 적혀 있으면 포함 (지도 7개 이상은 "아무 지역"으로 봄)
+    t.mapset=new Set(t.pts.map(p=>p.map));if(t.map)t.mapset.add(t.map.id);
+    t.objectives.forEach(o=>{if(o.maps.length<=6)o.maps.forEach(m=>{const k=mkey(m);if(k)t.mapset.add(k)})});
     t.hay=(t.name+' '+t.en+' '+t.normalizedName).toLowerCase();
     return t;
   }).sort((a,b)=>a.trader.name.localeCompare(b.trader.name)||(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
   byId={};tasks.forEach(t=>byId[t.id]=t);
   [...checked].forEach(id=>byId[id]||checked.delete(id));
+  [...done].forEach(id=>byId[id]||done.delete(id));
+  checked.forEach(id=>{if(colors[id]==null)setColor(id)});
+  const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;sel.value=v};
   const traders=[...new Set(tasks.map(t=>t.trader.name))];
-  $('fTrader').innerHTML='<option value="">모든 상인</option>'+traders.map(n=>`<option>${esc(n)}</option>`).join('');
+  keep($('fTrader'),'<option value="">모든 상인</option>'+traders.map(n=>`<option>${esc(n)}</option>`).join(''));
   const ms=Object.values(maps).sort((a,b)=>a.name.localeCompare(b.name));
-  $('fMap').innerHTML='<option value="">모든 지도</option>'+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} / ${esc(m.en)}</option>`).join('');
+  keep($('fMap'),'<option value="">모든 지도</option>'+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} / ${esc(m.en)}</option>`).join(''));
   $('status').textContent=`PvE 퀘스트 ${tasks.length}개 · json.tarkov.dev`;
   renderList();
-  if(active&&byId[active])select(active,false);
+  if(active&&byId[active]){renderDetail();loadPhotos(byId[active])}
+  setTab(tab);
   if(!curMap||!maps[curMap])curMap='customs';
   renderMapBar();drawMap();
 }
 
-function colorOf(id){const arr=[...checked];const i=arr.indexOf(id);return COLORS[(i<0?0:i)%COLORS.length]}
+const colorOf=id=>COLORS[(colors[id]??0)%COLORS.length];
+function setColor(id){
+  const used=new Set([...checked].filter(x=>x!==id).map(x=>colors[x]));
+  let i=0;while(used.has(i))i++;
+  colors[id]=i;
+}
+const lvl=()=>+$('fLevel').value||0;
+const facOk=t=>{const f=$('fFaction').value;return !f||!t.factionName||t.factionName==='Any'||t.factionName===f};
+// 지금 가능: 완료하지 않았고, 레벨이 되고, "완료"가 조건인 선행 퀘스트를 모두 완료 표시한 퀘스트
+const isAvail=t=>!done.has(t.id)&&(!lvl()||(t.minPlayerLevel||0)<=lvl())&&t.taskRequirements.every(q=>!q.status.includes('complete')||done.has(q.task.id));
 
 function renderList(){
-  const q=$('q').value.trim().toLowerCase(),tr=$('fTrader').value,mp=$('fMap').value,kp=$('fKappa').checked,ck=$('fChecked').checked;
-  const list=tasks.filter(t=>(!q||t.hay.includes(q))&&(!tr||t.trader.name===tr)&&(!mp||t.map?.id===mp||t.pts.some(p=>p.map===mp))&&(!kp||t.kappaRequired)&&(!ck||checked.has(t.id)));
-  $('count').textContent=list.length+'개';
-  $('list').innerHTML=list.map(t=>{const on=checked.has(t.id);return `<li data-id="${esc(t.id)}" class="${t.id===active?'on':''}">
+  const q=$('q').value.trim().toLowerCase(),tr=$('fTrader').value,mp=$('fMap').value,kp=$('fKappa').checked,st=$('fState').value;
+  const list=tasks.filter(t=>(!q||t.hay.includes(q))&&(!tr||t.trader.name===tr)&&(!mp||t.mapset.has(mp))&&(!kp||t.kappaRequired)&&facOk(t)&&
+    (!st||(st==='checked'?checked.has(t.id):st==='done'?done.has(t.id):st==='todo'?!done.has(t.id):isAvail(t))));
+  $('count').textContent=`${list.length}개 · 완료 ${done.size}`;
+  $('list').innerHTML=list.map(t=>{const on=checked.has(t.id),dn=done.has(t.id);return `<li data-id="${esc(t.id)}" class="${t.id===active?'on':''}${dn?' done':''}">
     <input type="checkbox" ${on?'checked':''} aria-label="지도에 표시">
-    <div><div class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</div>
-    <div class="e">${esc(t.en)}</div>
-    <div class="m">${esc(t.trader.name)} · Lv ${t.minPlayerLevel||1}${t.map?' · '+esc(t.map.name):''}${t.pts.length?' · 📍'+t.pts.length:''}</div></div></li>`}).join('');
+    <div class="b"><div class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</div>
+    ${t.en!==t.name?`<div class="e">${esc(t.en)}</div>`:''}
+    <div class="m">${esc(t.trader.name)} · Lv ${t.minPlayerLevel||1}${t.map?' · '+esc(t.map.name):''}${t.pts.length?' · 📍'+t.pts.length:''}</div></div>
+    <button class="dn" type="button" title="완료 표시" aria-label="완료 표시" aria-pressed="${dn}">✓</button></li>`}).join('');
+}
+
+function refresh(rebuildMap){
+  renderList();renderDetail();renderMapBar();
+  if(rebuildMap)drawMap();else drawMarkers();
+  renderItems();
 }
 
 function toggle(id){
-  checked.has(id)?checked.delete(id):checked.add(id);
-  store.set('pve.checked',[...checked]);
-  if(checked.has(id)){const t=byId[id];const m=t.pts[0]?.map||t.map?.id;if(m&&maps[m]?.cfg&&!t.pts.some(p=>p.map===curMap))curMap=m;select(id,false)}
-  renderList();renderDetail();renderMapBar();drawMap();
+  let rebuild=false;
+  if(checked.has(id)){checked.delete(id);delete colors[id]}
+  else{
+    checked.add(id);setColor(id);
+    const t=byId[id],m=t.pts[0]?.map||t.map?.id;
+    if(m&&m!==curMap&&maps[m]?.cfg&&!t.pts.some(p=>p.map===curMap)){curMap=m;curFloor=-1;store.set('pve.map',m);rebuild=true}
+    select(id,false);
+  }
+  store.set('pve.checked',[...checked]);store.set('pve.colors',colors);
+  refresh(rebuild);
+}
+
+function toggleDone(id){
+  if(done.has(id))done.delete(id);
+  else{
+    done.add(id);
+    if(checked.has(id)){checked.delete(id);delete colors[id];store.set('pve.checked',[...checked]);store.set('pve.colors',colors)}
+  }
+  store.set('pve.done',[...done]);
+  refresh(false);
+}
+
+function setTab(t){
+  tab=t==='items'?'items':'detail';store.set('pve.tab',tab);
+  $('detail').hidden=tab!=='detail';$('items').hidden=tab!=='items';
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  renderItems();
 }
 
 function select(id,refresh=true){
   active=id;store.set('pve.active',id);
+  if(tab!=='detail')setTab('detail');
   renderDetail();loadPhotos(byId[id]);
   if(refresh)renderList();
 }
@@ -261,23 +401,95 @@ function itemsTxt(o){
   return b;
 }
 
+function rewardLis(r){
+  return [
+    ...r.traderStanding.map(s=>`${esc(s.trader.name)} 평판 ${s.standing>0?'+':''}${s.standing}`),
+    ...r.items.map(i=>`${esc(i.item.name)} ×${i.count.toLocaleString()}`),
+    ...r.offerUnlock.map(u=>`구매 해금: ${esc(u.item.name)} (${esc(u.trader.name)} LL${u.level})`),
+    ...r.skills.map(s=>`스킬 ${esc(s.skill)} +${s.level}`),
+    ...r.crafts.map(c=>`제작 해금: ${esc(c.item.name)}${c.count>1?' ×'+c.count:''}`),
+    ...r.custom.map(c=>`꾸미기 해금${c?': '+esc(c):''}`),
+    ...r.achievements.map(a=>`업적${a?': '+esc(a):''}`),
+    ...r.traderUnlock.map(t=>`상인 해금: ${esc(t.name)}`)
+  ].map(s=>`<li>${s}</li>`).join('');
+}
+const goLink=q=>`<a href="#" data-go="${esc(q.id)}">${esc(q.name)}</a>`;
+
 function renderDetail(){
   const t=byId[active];if(!t)return;
-  const on=checked.has(t.id);
+  const on=checked.has(t.id),dn=done.has(t.id);
   const keys=[...new Set(t.objectives.flatMap(o=>(o.requiredKeys||[]).map(k=>k.map(i=>i.name).join(' 또는 '))))];
-  const r=t.finishRewards||{};
-  $('detail').innerHTML=`<h2>${esc(t.name)}</h2><div class="en">${esc(t.en)}</div>
-  <div class="meta"><span>${esc(t.trader.name)} / ${esc(t.traderEn)}</span><span>최소 레벨 ${t.minPlayerLevel||1}</span>${t.map?`<span>${esc(t.map.name)}</span>`:''}<span>경험치 ${(t.experience||0).toLocaleString()}</span>${t.kappaRequired?'<span class="k">카파 필요</span>':''}${t.lightkeeperRequired?'<span class="k">라이트키퍼 필요</span>':''}${t.factionName&&t.factionName!=='Any'?`<span>${esc(t.factionName)} 전용</span>`:''}</div>
-  <button class="check ${on?'on':''}" id="chk" type="button">${on?'✓ 지도에 표시 중':'지도에 목표 표시'}</button>
+  const start=rewardLis(t.startRewards),fin=rewardLis(t.finishRewards);
+  $('detail').innerHTML=`<h2>${esc(t.name)}</h2>${t.en!==t.name?`<div class="en">${esc(t.en)}</div>`:''}
+  <div class="meta"><span>${esc(t.trader.name)}${t.traderEn!==t.trader.name?' / '+esc(t.traderEn):''}</span><span>최소 레벨 ${t.minPlayerLevel||1}</span>${t.map?`<span>${esc(t.map.name)}</span>`:''}<span>경험치 ${(t.experience||0).toLocaleString()}</span>${t.kappaRequired?'<span class="k">카파 필요</span>':''}${t.lightkeeperRequired?'<span class="k">라이트키퍼 필요</span>':''}${t.factionName&&t.factionName!=='Any'?`<span>${esc(t.factionName)} 전용</span>`:''}</div>
+  <div class="btns"><button class="check ${on?'on':''}" id="chk" type="button">${on?'✓ 지도에 표시 중':'지도에 목표 표시'}</button>
+  <button class="check ok ${dn?'on':''}" id="dnb" type="button">${dn?'✓ 완료함':'완료로 표시'}</button></div>
   <div class="cols"><div><h3>목표 / Objectives</h3><ol class="obj">${t.objectives.map(o=>{const n=t.pts.filter(p=>p.o===o).length;return `<li data-o="${esc(o.id)}" class="${n?'has':''}">
-    <div class="ko">${esc(o.description)}</div><div class="en">${esc(o.en)}</div>
+    <div class="ko">${esc(o.description)}</div>${o.en!==o.description?`<div class="en">${esc(o.en)}</div>`:''}
     <div class="t"><span>${esc(TYPE[o.type]||o.type)}</span>${o.optional?'<span>선택</span>':''}${itemsTxt(o).map(s=>`<span>${esc(s)}</span>`).join('')}${n?`<span class="pin">📍 ${n}곳</span>`:''}</div></li>`}).join('')}</ol></div>
   <div>${keys.length?`<h3>필요 열쇠</h3><ul class="plain">${keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
-  ${t.taskRequirements.length?`<h3>선행 퀘스트</h3><ul class="plain">${t.taskRequirements.map(q=>`<li><a href="#" data-go="${esc(q.task.id)}">${esc(q.task.name)}</a> (${q.status.map(s=>STATUS[s]||s).join('/')})</li>`).join('')}</ul>`:''}
-  <h3>보상</h3><ul class="plain">${(r.traderStanding||[]).map(s=>`<li>${esc(s.trader.name)} 평판 ${s.standing>0?'+':''}${s.standing}</li>`).join('')}${(r.items||[]).map(i=>`<li>${esc(i.item.name)} ×${i.count}</li>`).join('')}${(r.offerUnlock||[]).map(u=>`<li>구매 해금: ${esc(u.item.name)} (${esc(u.trader.name)} LL${u.level})</li>`).join('')}</ul>
+  ${t.taskRequirements.length?`<h3>선행 퀘스트</h3><ul class="plain">${t.taskRequirements.map(q=>`<li>${goLink(q.task)} (${q.status.map(s=>STATUS[s]||s).join('/')})${done.has(q.task.id)?' ✓':''}</li>`).join('')}</ul>`:''}
+  ${t.traderRequirements.length?`<h3>상인 조건</h3><ul class="plain">${t.traderRequirements.map(q=>`<li>${esc(q.trader.name)} ${q.type==='level'?'LL':q.type==='reputation'?'평판':esc(q.type)} ${esc(q.value)} ${esc(CMP[q.cmp]||q.cmp)}</li>`).join('')}</ul>`:''}
+  ${t.failConditions.length?`<h3>실패 조건</h3><ul class="plain">${t.failConditions.map(f=>`<li>${f.task?`${goLink(f.task)} ${f.status.map(s=>STATUS[s]||s).join('/')} 시 실패`:`${esc(TYPE[f.type]||f.type)} 조건을 어기면 실패 (위키 참고)`}</li>`).join('')}</ul>`:''}
+  ${start?`<h3>시작할 때 받는 것</h3><ul class="plain">${start}</ul>`:''}
+  <h3>보상</h3><ul class="plain">${fin}</ul>
   ${t.wikiLink?`<h3>위키</h3><a href="${esc(t.wikiLink)}" target="_blank" rel="noopener">${esc(t.wikiLink.replace('https://',''))}</a>`:''}</div></div>`;
 }
 
+// ---------- 필요 아이템 ----------
+function needs(scope){
+  const src=tasks.filter(t=>facOk(t)&&(scope==='checked'?checked.has(t.id):scope==='avail'?isAvail(t):!done.has(t.id)));
+  const rows=new Map(),keys=new Map();
+  const add=(t,items,count,fir,label)=>{
+    if(!items?.length)return;
+    const k=items.map(i=>i.id).sort().join('|')+(fir?'#fir':'');
+    let r=rows.get(k);if(!r)rows.set(k,r={k,items,label,fir:!!fir,count:0,quests:new Map()});
+    r.count+=count;r.quests.set(t.id,(r.quests.get(t.id)||0)+count);
+  };
+  src.forEach(t=>{
+    // "찾기" 다음에 같은 아이템 "전달"이 있으면 한 번만 셉니다.
+    const given=new Set(t.objectives.filter(o=>o.type==='giveItem').flatMap(o=>(o.items||[]).map(i=>i.id)));
+    t.objectives.forEach(o=>{
+      if(o.optional)return;
+      const c=o.count||1;
+      if(o.type==='giveItem'||o.type==='plantItem'||o.type==='sellItem')add(t,o.items,c,o.foundInRaid,o.description);
+      else if(o.type==='findItem'){if(!(o.items||[]).some(i=>given.has(i.id)))add(t,o.items,c,o.foundInRaid,o.description)}
+      else if(o.type==='mark'&&o.markerItem)add(t,[o.markerItem],1,false);
+      else if(o.type==='useItem')add(t,o.useAny,c,false,o.description);
+      o.requiredKeys.forEach(g=>{
+        if(!g.length)return;
+        const k='key:'+g.map(i=>i.id).sort().join('|');
+        let r=keys.get(k);if(!r)keys.set(k,r={k,items:g,isKey:true,quests:new Map()});
+        r.quests.set(t.id,0);
+      });
+    });
+  });
+  return {rows:[...rows.values()],keys:[...keys.values()],n:src.length};
+}
+
+function renderItems(){
+  if(tab!=='items'||!tasks.length)return;
+  const scope=$('iScope').value,q=$('iQ').value.trim().toLowerCase(),hide=$('iHide').checked;
+  const {rows,keys,n}=needs(scope);
+  const alts=r=>r.items.slice(0,3).map(i=>i.name).join(', ')+(r.items.length>3?` 외 ${r.items.length-3}종`:'');
+  const name=r=>r.items.length===1?r.items[0].name:r.items.length<=3?alts(r):r.label||alts(r);
+  const ok=r=>(!hide||!have.has(r.k))&&(!q||(r.label||'').toLowerCase().includes(q)||(r.items.length<=10&&r.items.some(i=>i.name.toLowerCase().includes(q))));
+  const order=(a,b)=>b.quests.size-a.quests.size||(b.count||0)-(a.count||0)||name(a).localeCompare(name(b));
+  const row=r=>{const h=have.has(r.k);return `<details class="it${h?' have':''}" data-k="${esc(r.k)}"><summary>
+    <input type="checkbox" ${h?'checked':''} aria-label="확보함" title="확보함">
+    <img loading="lazy" src="${esc(ICON(r.items[0].id))}" alt="">
+    <span class="nm">${esc(name(r))}${r.items.length>1&&(r.isKey||r.items.length<=3)?' <em>중 하나</em>':''}</span>
+    ${r.fir?'<span class="fir" title="레이드에서 직접 찾은 것만">FIR</span>':''}${r.isKey?'':`<span class="ct">×${r.count.toLocaleString()}</span>`}
+    <span class="qn">퀘스트 ${r.quests.size}</span></summary>
+    <ul>${r.label&&r.items.length>3?`<li>가능한 아이템: ${esc(alts(r))}</li>`:''}${[...r.quests].map(([id,c])=>`<li>${goLink(byId[id])}${c?' ×'+c.toLocaleString():''}</li>`).join('')}</ul></details>`};
+  const one=rows.filter(r=>r.items.length===1&&ok(r)).sort(order),any=rows.filter(r=>r.items.length>1&&ok(r)).sort(order),ks=keys.filter(ok).sort(order);
+  const sec=(title,list)=>list.length?`<h3>${title} (${list.length})</h3><div class="igrid">${list.map(row).join('')}</div>`:'';
+  $('iSum').textContent=`퀘스트 ${n}개 기준 · 아이템 ${one.length}종 · 선택형 ${any.length}건 · 열쇠 ${ks.length}개 · 선택 목표와 퀘스트 전용 아이템은 뺐습니다`;
+  $('ibody').innerHTML=(sec('아이템',one)+sec('여러 종류 중 아무거나',any)+sec('열쇠',ks))||
+    `<div class="empty">${scope==='checked'?'지도에 표시한 퀘스트가 없어요. 왼쪽에서 퀘스트를 체크하거나 범위를 바꿔 보세요.':'여기에 해당하는 아이템이 없어요.'}</div>`;
+}
+
+// ---------- 지도 ----------
 function project(cfg){
   const tr=cfg.transform||[1,0,1,0],rot=(cfg.coordinateRotation||0)*Math.PI/180;
   const R=(ll,a)=>{if(!a)return ll;const c=Math.cos(a),s=Math.sin(a),x=ll.lng,y=ll.lat;return L.latLng(x*s+y*c,x*c-y*s)};
@@ -286,18 +498,33 @@ function project(cfg){
 }
 const bnds=b=>b&&L.latLngBounds([b[0][1],b[0][0]],[b[1][1],b[1][0]]);
 const pos=p=>[p.z,p.x];
+// 좌표가 어느 층에 있는지 (tarkov.dev의 층 높이·구역 기준). 기본 층이면 -1.
+function layerOf(cfg,p){
+  const ls=cfg.layers||[];
+  for(let i=0;i<ls.length;i++)for(const e of ls[i].extents||[]){
+    if(p.y<e.height[0]||p.y>e.height[1])continue;
+    if(!e.bounds)return i;
+    for(const b of e.bounds){
+      if(p.x>=Math.min(b[0][0],b[1][0])&&p.x<=Math.max(b[0][0],b[1][0])&&p.z>=Math.min(b[0][1],b[1][1])&&p.z<=Math.max(b[0][1],b[1][1]))return i;
+    }
+  }
+  return -1;
+}
 
 function renderMapBar(){
   const ms=Object.values(maps).filter(m=>m.cfg);
-  const cnt={};checked.forEach(id=>byId[id]?.pts.forEach(p=>cnt[p.map]=(cnt[p.map]||0)+1));
+  const cnt={},fl={};
   const cfg=maps[curMap]?.cfg;
+  checked.forEach(id=>byId[id]?.pts.forEach(p=>{cnt[p.map]=(cnt[p.map]||0)+1;if(cfg&&p.map===curMap){const i=layerOf(cfg,p.p);fl[i]=(fl[i]||0)+1}}));
+  const n=i=>fl[i]?` (${fl[i]})`:'';
   $('mapbar').innerHTML=ms.filter((m,i,a)=>a.findIndex(x=>x.cfg===m.cfg&&x.name===m.name)===i).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name)).map(m=>`<button type="button" data-m="${esc(m.id)}" class="${m.id===curMap?'on':''}">${esc(m.name)}${cnt[m.id]?`<i>${cnt[m.id]}</i>`:''}</button>`).join('')+
-   (cfg?.layers?.length?`<select id="floor" aria-label="층"><option value="">기본 층</option>${cfg.layers.map((l,i)=>`<option value="${i}">${esc(l.name)}</option>`).join('')}</select>`:'');
+   (cfg?.layers?.length?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'');
 }
 
+// 지도를 새로 만듭니다. 지도를 바꿀 때만 부릅니다.
 async function drawMap(){
   const m=maps[curMap];if(!m?.cfg)return;
-  const cfg=m.cfg;
+  const cfg=m.cfg,tok=++drawTok;
   if(lmap){lmap.remove();lmap=null}
   const b=bnds(cfg.bounds);
   lmap=L.map('map',{crs:project(cfg),minZoom:-2,maxZoom:(cfg.maxZoom??5)+1,zoomSnap:.25,attributionControl:true});
@@ -305,54 +532,79 @@ async function drawMap(){
   lmap.fitBounds(b);
   if(cfg.tilePath)L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds:b,maxNativeZoom:cfg.maxZoom,maxZoom:(cfg.maxZoom??5)+1}).addTo(lmap);
   svgEl=null;tileOver=null;
+  let el=null;
   if(cfg.svgPath){
-    const mapId=curMap,el=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    el=document.createElementNS('http://www.w3.org/2000/svg','svg');
     L.svgOverlay(el,bnds(cfg.svgBounds)||b,{interactive:false}).addTo(lmap);
-    const file=cfg.svgPath.split('/').pop();
-    let txt=null;
-    for(const u of [cfg.svgPath,'https://raw.githubusercontent.com/the-hideout/tarkov-dev-svg-maps/main/'+file]){
-      try{const r=await fetch(u);if(r.ok){txt=await r.text();break}}catch{}
-    }
-    if(mapId!==curMap)return;
-    if(txt){
-      const doc=new DOMParser().parseFromString(txt,'image/svg+xml').documentElement;
-      el.setAttribute('viewBox',doc.getAttribute('viewBox'));
-      [...doc.childNodes].forEach(n=>el.appendChild(document.importNode(n,true)));
-      el.querySelectorAll(':scope>g[id]').forEach(g=>{if(g.id!==cfg.svgLayer&&g.dataset.keepWithGroup!==cfg.svgLayer)g.classList.add('hidden-layer')});
-      svgEl=el;
-    }else $('status').textContent='지도 이미지를 못 불러왔어요 (마커는 표시됨)';
   }
-  markerLayer=L.layerGroup().addTo(lmap);markersByObj={};
+  markerLayer=L.layerGroup().addTo(lmap);
+  drawMarkers();
+  setFloor(curFloor);
+  if(!el)return;
+  const file=cfg.svgPath.split('/').pop();
+  let txt=null;
+  for(const u of [cfg.svgPath,'https://raw.githubusercontent.com/the-hideout/tarkov-dev-svg-maps/main/'+file]){
+    try{const r=await fetch(u);if(r.ok){txt=await r.text();break}}catch{}
+  }
+  if(tok!==drawTok)return;
+  if(txt){
+    const doc=new DOMParser().parseFromString(txt,'image/svg+xml').documentElement;
+    el.setAttribute('viewBox',doc.getAttribute('viewBox'));
+    [...doc.childNodes].forEach(n=>el.appendChild(document.importNode(n,true)));
+    svgEl=el;setFloor(curFloor);
+  }else $('status').textContent='지도 이미지를 못 불러왔어요 (마커는 표시됨)';
+}
+
+// 마커만 다시 그립니다. 확대 상태와 층은 그대로 둡니다.
+function drawMarkers(){
+  if(!lmap||!markerLayer)return;
+  const cfg=maps[curMap].cfg;
+  markerLayer.clearLayers();markersByObj={};marks=[];
   checked.forEach(id=>{
     const t=byId[id];if(!t)return;const col=colorOf(id);
     t.pts.filter(p=>p.map===curMap).forEach(p=>{
-      if(p.outline?.length>2)L.polygon(p.outline.map(v=>[v.z,v.x]),{color:col,weight:1.5,fillOpacity:.15,interactive:false}).addTo(markerLayer);
+      const fl=layerOf(cfg,p.p);
+      const poly=p.outline?.length>2?L.polygon(p.outline.map(v=>[v.z,v.x]),{color:col,weight:1.5,fillOpacity:.15,interactive:false}).addTo(markerLayer):null;
       const mk=L.marker(pos(p.p),{icon:L.divIcon({className:'pinIcon '+p.kind,html:`<div style="background:${col}"></div>`,iconSize:[16,16]}),riseOnHover:true})
-        .bindTooltip(`<b>${esc(t.name)}</b><br>${esc(p.o.description)}<br><span style="color:#a39f8b">${esc(p.o.en)}</span><br>높이 ${p.p.y.toFixed(1)}`)
+        .bindTooltip(`<b>${esc(t.name)}</b><br>${esc(p.o.description)}${p.o.en!==p.o.description?`<br><span style="color:#a39f8b">${esc(p.o.en)}</span>`:''}<br>${fl<0?'기본 층':esc(floorName(cfg.layers[fl].name))} · 높이 ${p.p.y.toFixed(1)}`)
         .on('click',()=>{select(t.id)})
         .addTo(markerLayer);
+      marks.push({mk,poly,fl});
       (markersByObj[p.o.id]??=[]).push(mk);
     });
   });
+  styleMarkers();
+}
+// 층을 골랐을 때 다른 층의 마커는 흐리게 표시합니다.
+function styleMarkers(){
+  marks.forEach(m=>{const dim=curFloor>=0&&m.fl!==curFloor;m.mk.setOpacity(dim?.3:1);m.poly?.setStyle({opacity:dim?.3:1,fillOpacity:dim?.04:.15})});
 }
 
 function setFloor(i){
-  const cfg=maps[curMap]?.cfg;if(!cfg)return;
-  const l=cfg.layers[i];
+  const cfg=maps[curMap]?.cfg;if(!cfg||!lmap)return;
+  curFloor=cfg.layers?.[i]?i:-1;
+  const l=cfg.layers?.[curFloor];
   if(svgEl){svgEl.querySelectorAll(':scope>g[id]').forEach(g=>{const base=g.id===cfg.svgLayer||g.dataset.keepWithGroup===cfg.svgLayer;g.classList.toggle('hidden-layer',!(base||(l&&(g.id===l.svgLayer||g.dataset.keepWithGroup===l.svgLayer))))})}
   if(tileOver){tileOver.remove();tileOver=null}
   if(l?.tilePath)tileOver=L.tileLayer(l.tilePath,{tileSize:cfg.tileSize||256,bounds:bnds(cfg.bounds),maxNativeZoom:cfg.maxZoom,maxZoom:(cfg.maxZoom??5)+1}).addTo(lmap);
+  styleMarkers();
 }
 
 function focusObj(oid){
   const t=byId[active];if(!t)return;
   const pts=t.pts.filter(p=>p.o.id===oid);if(!pts.length)return;
   if(!checked.has(t.id))toggle(t.id);
-  const go=()=>{const ms=markersByObj[oid]||[];if(ms.length){lmap.fitBounds(L.latLngBounds(ms.map(m=>m.getLatLng())).pad(.6),{maxZoom:(maps[curMap].cfg.maxZoom??4)});ms[0].openTooltip()}};
-  if(!pts.some(p=>p.map===curMap)){curMap=pts[0].map;store.set('pve.map',curMap);renderMapBar();drawMap().then(go)}else go();
+  const go=()=>{
+    const ms=markersByObj[oid]||[];if(!ms.length)return;
+    const cfg=maps[curMap].cfg,fl=layerOf(cfg,pts.find(p=>p.map===curMap).p);
+    if(fl!==curFloor){setFloor(fl);renderMapBar()}
+    lmap.fitBounds(L.latLngBounds(ms.map(m=>m.getLatLng())).pad(.6),{maxZoom:(cfg.maxZoom??4)});ms[0].openTooltip();
+  };
+  if(!pts.some(p=>p.map===curMap)){curMap=pts[0].map;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap();go()}else go();
   $('map').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
+// ---------- 위키 사진 ----------
 const photoCache={};
 async function loadPhotos(t){
   const box=$('photos');
@@ -386,25 +638,52 @@ async function loadPhotos(t){
     box.innerHTML='<h3>위치 사진</h3>'+(imgs.length?imgs.slice(0,24).map((p,i)=>`<figure data-i="${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.thumb)}" alt="${esc(p.cap)}"><figcaption>${esc(p.cap)}</figcaption></figure>`).join(''):'<p>위키 페이지에 사진이 없어요.</p>')+`<p><a href="${esc(t.wikiLink)}" target="_blank" rel="noopener">위키에서 보기</a></p>`;
   }catch(e){if(active===id)box.innerHTML=`<h3>위치 사진</h3><p>위키 사진을 불러오지 못했어요. <a href="${esc(t.wikiLink)}" target="_blank" rel="noopener">위키 열기</a></p>`}
 }
+// 사진이 안 뜨면 주소를 바꿔 한 번 더 시도하고, 그래도 안 되면 위키 링크로 바꿉니다.
+$('photos').addEventListener('error',e=>{
+  const im=e.target;if(im.tagName!=='IMG')return;
+  if(!im.dataset.retry){im.dataset.retry='1';im.src=im.src+(im.src.includes('?')?'&':'?')+'retry=1';return}
+  const fig=im.closest('figure'),t=byId[active];
+  if(fig&&t)fig.outerHTML=`<p>사진을 불러오지 못했어요. <a href="${esc(t.wikiLink)}" target="_blank" rel="noopener">위키에서 보기</a></p>`;
+},true);
 
+// ---------- 이벤트 ----------
 $('q').addEventListener('input',renderList);
-['fTrader','fMap','fKappa','fChecked'].forEach(i=>$(i).addEventListener('change',renderList));
-$('list').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(e.target.type==='checkbox')toggle(li.dataset.id);else select(li.dataset.id)});
+['fTrader','fMap','fKappa','fState'].forEach(i=>$(i).addEventListener('change',renderList));
+$('fLevel').addEventListener('input',()=>{store.set('pve.level',$('fLevel').value);renderList();renderItems()});
+$('fFaction').addEventListener('change',()=>{store.set('pve.faction',$('fFaction').value);renderList();renderItems()});
+$('list').addEventListener('click',e=>{
+  const li=e.target.closest('li');if(!li)return;
+  if(e.target.closest('.dn'))toggleDone(li.dataset.id);
+  else if(e.target.type==='checkbox')toggle(li.dataset.id);
+  else select(li.dataset.id);
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('detail').addEventListener('click',e=>{
   if(e.target.closest('#chk'))return toggle(active);
+  if(e.target.closest('#dnb'))return toggleDone(active);
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();return select(g.dataset.go)}
   const o=e.target.closest('li.has');if(o)focusObj(o.dataset.o);
 });
-$('mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;curMap=b.dataset.m;store.set('pve.map',curMap);renderMapBar();drawMap()});
-$('mapbar').addEventListener('change',e=>{if(e.target.id==='floor')setFloor(e.target.value===''?-1:+e.target.value)});
+$('iScope').addEventListener('change',()=>{store.set('pve.scope',$('iScope').value);renderItems()});
+$('iQ').addEventListener('input',renderItems);
+$('iHide').addEventListener('change',renderItems);
+$('ibody').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();select(g.dataset.go)}});
+$('ibody').addEventListener('change',e=>{
+  if(e.target.type!=='checkbox')return;
+  const d=e.target.closest('.it'),k=d.dataset.k;
+  e.target.checked?have.add(k):have.delete(k);store.set('pve.have',[...have]);
+  if($('iHide').checked)renderItems();else d.classList.toggle('have',e.target.checked);
+});
+$('ibody').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
+$('mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===curMap)return;curMap=b.dataset.m;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap()});
+$('mapbar').addEventListener('change',e=>{if(e.target.id==='floor')setFloor(+e.target.value)});
 $('photos').addEventListener('click',e=>{const f=e.target.closest('figure');if(!f)return;const p=photoCache[active]?.[+f.dataset.i];if(!p)return;const lb=$('lb');lb.querySelector('img').src=p.full;lb.querySelector('img').referrerPolicy='no-referrer';lb.querySelector('p').textContent=p.cap;lb.classList.add('on')});
 $('lb').addEventListener('click',()=>$('lb').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
 $('reload').addEventListener('click',()=>load(true).catch(err));
 function err(e){console.error(e);
-  const blocked=/fetch|network/i.test(e.message);
   $('status').textContent='불러오기 실패: '+e.message;
-  if(blocked)$('detail').innerHTML='<div class="empty"><b style="color:var(--hot)">외부 데이터 접속이 막혔어요.</b><br>Claude 앱의 미리보기 창 안에서는 json.tarkov.dev에 접속할 수 없어요. 파일을 <b>다운로드</b>한 뒤 크롬/엣지에서 직접 여세요.<br>브라우저에서도 이 문구가 보이면 광고 차단 확장이나 회사 방화벽이 json.tarkov.dev를 막고 있는지 확인해 주세요.</div>';
+  if(/fetch|network/i.test(e.message))$('detail').innerHTML='<div class="empty"><b style="color:var(--hot)">퀘스트 데이터를 받아오지 못했어요.</b><br>인터넷 연결을 확인하고, 광고 차단 확장이나 방화벽이 json.tarkov.dev를 막고 있지 않은지 확인해 주세요.</div>';
 }
 load(false).catch(err);
 }
