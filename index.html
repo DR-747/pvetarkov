@@ -23,6 +23,7 @@ a{color:var(--acc)}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#11120c}
 header h1{font-size:30px;letter-spacing:.01em}
 header h1 b{color:var(--acc)}
+header .face{width:34px;height:34px;margin:-2px 0;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--acc);flex:none}
 .tag{font-size:12px;padding:2px 8px;border:1px solid var(--acc);color:var(--acc);border-radius:3px}
 #status{margin-left:auto;font-size:13px;color:var(--mute)}
 #reload{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
@@ -106,7 +107,24 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;min-height:520px}
 @media(max-width:700px){.mapwrap{grid-template-columns:1fr}}
-.mapcol{display:grid;grid-template-rows:auto 1fr;min-height:380px}
+.mapcol{display:grid;grid-template-rows:auto auto 1fr;min-height:380px}
+.need{border-bottom:1px solid var(--line);background:var(--panel);padding:6px 10px}
+.need summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}
+.need summary::-webkit-details-marker{display:none}
+.need summary b{color:var(--acc);font-family:"Barlow Condensed","Noto Sans KR",sans-serif;font-size:16px;letter-spacing:.03em}
+.need summary b::before{content:"▸ "}
+.need[open] summary b::before{content:"▾ "}
+.need summary span{color:var(--mute);font-size:12px}
+.need select{margin-left:auto;padding:3px 6px;background:#121309;border:1px solid var(--line);border-radius:4px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;max-height:128px;overflow:auto}
+.chips p{margin:0;font-size:12px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 2px;border:1px solid var(--line);border-radius:5px;background:#1e2017;font-size:12px;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.chip img{width:24px;height:24px;object-fit:contain;background:#0d0e09;border-radius:3px}
+.chip b{color:var(--acc)}
+.chip .fir{font-size:10px;padding:0 4px;border:1px solid var(--hot);color:var(--hot);border-radius:3px}
+.chip.key{border-style:dashed}
+.chip.have{opacity:.45;text-decoration:line-through}
 .mapbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#11120c;align-items:center}
 .mapbar button{padding:5px 10px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer;font-size:13px}
 .mapbar button.on{background:var(--acc);color:#16170f;border-color:var(--acc)}
@@ -133,6 +151,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 </head>
 <body>
 <header>
+  <img class="face" src="header.jpg" alt="" width="34" height="34">
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
   <span id="status">데이터 불러오는 중…</span><button id="reload" type="button">새로고침</button>
 </header>
@@ -180,6 +199,13 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 </div>
 <section class="mapwrap">
   <div class="mapcol">
+    <details class="need" id="need" open>
+      <summary><b>필요 아이템</b><span id="needSum"></span>
+        <select id="nScope" aria-label="필요 아이템 범위">
+          <option value="map">표시한 퀘스트 · 이 지도에서 쓸 것</option><option value="all">표시한 퀘스트 · 전체 아이템</option><option value="maptodo">이 지도의 미완료 퀘스트 전체</option>
+        </select></summary>
+      <div class="chips" id="needBody"></div>
+    </details>
     <div class="mapbar" id="mapbar"></div>
     <div id="map"></div>
   </div>
@@ -217,6 +243,7 @@ let colors=store.get('pve.colors',{}),active=store.get('pve.active',null),tab=st
 let curMap=store.get('pve.map',null),curFloor=-1,lmap=null,markerLayer=null,svgEl=null,tileOver=null,markersByObj={},marks=[],drawTok=0;
 if(curMap&&MAPIDS[curMap])curMap=mkey(curMap);
 $('fLevel').value=store.get('pve.level','');$('fFaction').value=store.get('pve.faction','');$('iScope').value=store.get('pve.scope','todo');
+$('nScope').value=store.get('pve.nscope','map');$('need').open=store.get('pve.needOpen',true);
 
 async function getJSON(name,force,tick){
   const r=await fetch(API+name,{cache:force?'reload':'default'});
@@ -437,8 +464,10 @@ function renderDetail(){
 }
 
 // ---------- 필요 아이템 ----------
-function needs(scope){
-  const src=tasks.filter(t=>facOk(t)&&(scope==='checked'?checked.has(t.id):scope==='avail'?isAvail(t):!done.has(t.id)));
+// map을 주면 그 지도에 걸린 퀘스트의, 그 지도에서 하는 목표만 셉니다.
+function needs(scope,map){
+  const src=tasks.filter(t=>facOk(t)&&(!map||t.mapset.has(map))&&(scope==='checked'?checked.has(t.id):scope==='avail'?isAvail(t):!done.has(t.id)));
+  const here=(t,o)=>!map||o.maps.some(m=>mkey(m)===map)||t.pts.some(p=>p.o===o&&p.map===map);
   const rows=new Map(),keys=new Map();
   const add=(t,items,count,fir,label)=>{
     if(!items?.length)return;
@@ -450,7 +479,7 @@ function needs(scope){
     // "찾기" 다음에 같은 아이템 "전달"이 있으면 한 번만 셉니다.
     const given=new Set(t.objectives.filter(o=>o.type==='giveItem').flatMap(o=>(o.items||[]).map(i=>i.id)));
     t.objectives.forEach(o=>{
-      if(o.optional)return;
+      if(o.optional||!here(t,o))return;
       const c=o.count||1;
       if(o.type==='giveItem'||o.type==='plantItem'||o.type==='sellItem')add(t,o.items,c,o.foundInRaid,o.description);
       else if(o.type==='findItem'){if(!(o.items||[]).some(i=>given.has(i.id)))add(t,o.items,c,o.foundInRaid,o.description)}
@@ -489,6 +518,19 @@ function renderItems(){
     `<div class="empty">${scope==='checked'?'지도에 표시한 퀘스트가 없어요. 왼쪽에서 퀘스트를 체크하거나 범위를 바꿔 보세요.':'여기에 해당하는 아이템이 없어요.'}</div>`;
 }
 
+// 지도 위의 작은 목록. 칩을 누르면 "확보함"으로 표시합니다 (필요 아이템 탭과 같은 기록).
+function renderNeed(){
+  if(!tasks.length)return;
+  const sc=$('nScope').value,map=sc==='all'?null:curMap;
+  const {rows,keys,n}=needs(sc==='maptodo'?'todo':'checked',map);
+  const nm=r=>r.items.length===1?r.items[0].name:r.items.length<=3?r.items.map(i=>i.name).join(' / '):r.label||r.items[0].name+' 외';
+  const list=[...rows.sort((a,b)=>b.count-a.count),...keys];
+  const chip=r=>`<button type="button" class="chip${r.isKey?' key':''}${have.has(r.k)?' have':''}" data-k="${esc(r.k)}" title="${esc([...r.quests.keys()].map(id=>byId[id].name).join(', '))}"><img loading="lazy" src="${esc(ICON(r.items[0].id))}" alt="">${r.isKey?'🔑 ':''}${esc(nm(r))}${r.fir?' <span class="fir">FIR</span>':''}${r.isKey?'':` <b>×${r.count.toLocaleString()}</b>`}</button>`;
+  $('needSum').textContent=`${map?(maps[map]?.name||'')+' · ':''}퀘스트 ${n}개 · ${list.length}건`;
+  $('needBody').innerHTML=list.map(chip).join('')||`<p>${sc==='maptodo'?'이 지도에서 쓸 아이템이 없어요.':!checked.size?'퀘스트를 체크하면 가져갈 아이템과 열쇠가 여기에 나옵니다.':map?'표시한 퀘스트 중 이 지도에서 쓸 아이템이 없어요.':'표시한 퀘스트에 필요한 아이템이 없어요.'}</p>`;
+  lmap?.invalidateSize();
+}
+
 // ---------- 지도 ----------
 function project(cfg){
   const tr=cfg.transform||[1,0,1,0],rot=(cfg.coordinateRotation||0)*Math.PI/180;
@@ -519,6 +561,7 @@ function renderMapBar(){
   const n=i=>fl[i]?` (${fl[i]})`:'';
   $('mapbar').innerHTML=ms.filter((m,i,a)=>a.findIndex(x=>x.cfg===m.cfg&&x.name===m.name)===i).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name)).map(m=>`<button type="button" data-m="${esc(m.id)}" class="${m.id===curMap?'on':''}">${esc(m.name)}${cnt[m.id]?`<i>${cnt[m.id]}</i>`:''}</button>`).join('')+
    (cfg?.layers?.length?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'');
+  renderNeed();
 }
 
 // 지도를 새로 만듭니다. 지도를 바꿀 때만 부릅니다.
@@ -649,8 +692,8 @@ $('photos').addEventListener('error',e=>{
 // ---------- 이벤트 ----------
 $('q').addEventListener('input',renderList);
 ['fTrader','fMap','fKappa','fState'].forEach(i=>$(i).addEventListener('change',renderList));
-$('fLevel').addEventListener('input',()=>{store.set('pve.level',$('fLevel').value);renderList();renderItems()});
-$('fFaction').addEventListener('change',()=>{store.set('pve.faction',$('fFaction').value);renderList();renderItems()});
+$('fLevel').addEventListener('input',()=>{store.set('pve.level',$('fLevel').value);renderList();renderItems();renderNeed()});
+$('fFaction').addEventListener('change',()=>{store.set('pve.faction',$('fFaction').value);renderList();renderItems();renderNeed()});
 $('list').addEventListener('click',e=>{
   const li=e.target.closest('li');if(!li)return;
   if(e.target.closest('.dn'))toggleDone(li.dataset.id);
@@ -667,12 +710,22 @@ $('detail').addEventListener('click',e=>{
 $('iScope').addEventListener('change',()=>{store.set('pve.scope',$('iScope').value);renderItems()});
 $('iQ').addEventListener('input',renderItems);
 $('iHide').addEventListener('change',renderItems);
+$('nScope').addEventListener('click',e=>e.stopPropagation());
+$('nScope').addEventListener('change',()=>{store.set('pve.nscope',$('nScope').value);renderNeed()});
+$('need').addEventListener('toggle',()=>{store.set('pve.needOpen',$('need').open);lmap?.invalidateSize()});
+$('needBody').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  const k=c.dataset.k;have.has(k)?have.delete(k):have.add(k);store.set('pve.have',[...have]);
+  renderNeed();renderItems();
+});
+$('needBody').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 $('ibody').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();select(g.dataset.go)}});
 $('ibody').addEventListener('change',e=>{
   if(e.target.type!=='checkbox')return;
   const d=e.target.closest('.it'),k=d.dataset.k;
   e.target.checked?have.add(k):have.delete(k);store.set('pve.have',[...have]);
   if($('iHide').checked)renderItems();else d.classList.toggle('have',e.target.checked);
+  renderNeed();
 });
 $('ibody').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 $('mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===curMap)return;curMap=b.dataset.m;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap()});
