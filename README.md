@@ -10,6 +10,7 @@ Escape from Tarkov **PvE** 퀘스트를 검색하고, 체크한 퀘스트의 목
 - ✓ 버튼으로 완료 표시 → "지금 가능" 필터가 레벨과 선행 퀘스트를 보고 할 수 있는 퀘스트만 보여 줌
 - 지도 바로 위 **필요 아이템** 줄: 표시한 퀘스트가 지금 보는 지도에서 쓸 아이템과 열쇠. 누르면 확보 표시
 - **필요 아이템** 탭: 미완료 / 지금 가능 / 지도에 표시한 퀘스트 기준으로 전달·설치할 아이템과 열쇠를 합산. 확보한 것은 체크
+- **피규어** 탭: Tarko 피규어 41종 보유 수 기록, 위키에 등록된 스폰 위치를 지도별·피규어별로 사진과 함께 보기, 퀘스트에 필요한 것만 보기, 죽은 스캐브·여행 가방·더플백 위치를 지도에 표시
 - 지도 옆에 위키 위치 사진 (클릭하면 크게 보기)
 - 체크·완료·확보 상태는 브라우저에 저장됨 (사람마다 따로)
 
@@ -22,7 +23,7 @@ Escape from Tarkov **PvE** 퀘스트를 검색하고, 체크한 퀘스트의 목
 
 - 퀘스트·아이템 데이터와 아이콘: [tarkov.dev](https://tarkov.dev) (`json.tarkov.dev`, PvE 모드)
 - 지도 설정과 이미지: [the-hideout/tarkov-dev](https://github.com/the-hideout/tarkov-dev), [tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps)
-- 위치 사진: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com)
+- 위치 사진, 피규어 스폰 위치: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) (CC BY-NC-SA)
 
 이 페이지는 팬이 만든 것이며 Battlestate Games와 관련이 없습니다.
 
