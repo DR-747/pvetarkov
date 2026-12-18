@@ -44,6 +44,9 @@ header{flex:none}
   .app[data-pane=list]>aside{display:flex;width:auto;border-right:0}
   .app[data-pane=map]>.mapcol{display:grid}
   .app[data-pane=side]>.side{display:flex;width:auto;border-left:0}
+  .mapbar{flex-wrap:nowrap;overflow-x:auto}
+  .mapbar button,.mapbar select{flex:none}
+  .need{left:50px;max-width:calc(100% - 58px)}
   .mnav{display:flex;flex:none;border-top:1px solid var(--line);background:#11120c}
   .mnav button{flex:1;padding:12px 0;border:0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
   .mnav button.on{color:var(--acc);box-shadow:inset 0 2px var(--acc)}
@@ -320,7 +323,7 @@ const CONT={'dead-scav':['#e2683c','죽은 스캐브'],'plastic-suitcase':['#5fb
 const figHave=store.get('pve.fig',{}),contOn=new Set(store.get('pve.cont',[])),wikiImg={};
 let nameKo=id=>id,nameEn=id=>id,figCand=[],figs=null,figLoading=false,figErr=false,figMap='',figNeed={},contData=null,contLayer=null;
 document.querySelectorAll('#figs [data-c]').forEach(c=>c.checked=contOn.has(c.dataset.c));
-$('nScope').value=store.get('pve.nscope','map');$('need').open=store.get('pve.needOpen',true);
+$('nScope').value=store.get('pve.nscope','map');$('need').open=store.get('pve.needOpen',innerWidth>900);
 
 async function getJSON(name,force,tick){
   const r=await fetch(API+name,{cache:force?'reload':'default'});
