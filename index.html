@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#16170f;--panel:#1f2118;--line:#34372a;--ink:#ebe6d4;--mute:#a39f8b;--acc:#d9c27a;--hot:#e2683c;--ok:#8fb36b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{display:flex;flex-direction:column;height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed","Noto Sans KR",sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -26,13 +26,38 @@ header h1 b{color:var(--acc)}
 header .face{width:34px;height:34px;margin:-2px 0;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--acc);flex:none}
 .tag{font-size:12px;padding:2px 8px;border:1px solid var(--acc);color:var(--acc);border-radius:3px}
 #status{margin-left:auto;font-size:13px;color:var(--mute)}
-#reload{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
-.app{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 59px)}
-@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}}
+#reload,.tg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
+.tg[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+header{flex:none}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.app>aside{width:320px}
+.app>.side{width:clamp(340px,32vw,520px);display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+.app.hideL>aside,.app.hideR>.side{display:none}
+.mnav{display:none}
+@media(max-width:900px){
+  .tg,.tag,#status{display:none}
+  header{padding:8px 12px}
+  header h1{font-size:22px}
+  #reload{margin-left:auto}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .app>aside,.app>.mapcol,.app>.side,.app.hideL>aside,.app.hideR>.side{display:none}
+  .app[data-pane=list]>aside{display:flex;width:auto;border-right:0}
+  .app[data-pane=map]>.mapcol{display:grid}
+  .app[data-pane=side]>.side{display:flex;width:auto;border-left:0}
+  .mnav{display:flex;flex:none;border-top:1px solid var(--line);background:#11120c}
+  .mnav button{flex:1;padding:12px 0;border:0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
+  .mnav button.on{color:var(--acc);box-shadow:inset 0 2px var(--acc)}
+}
 
 aside{border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel);min-height:0}
 .filters{padding:12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
 .filters input[type=search]{width:100%;padding:10px 12px;font-size:16px;background:#121309;border:1px solid var(--line);border-radius:6px}
+.fmore summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none;font-size:13px;color:var(--mute)}
+.fmore summary::-webkit-details-marker{display:none}
+.fmore summary>span:first-child::before{content:"▸ "}
+.fmore[open] summary>span:first-child::before{content:"▾ "}
+.fmore summary b{color:var(--acc);margin-left:4px}
+.fmore .row{margin-top:8px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .row select{flex:1;padding:6px 8px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
 .row label{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
@@ -42,7 +67,6 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;back
 #clr:disabled{opacity:.4;cursor:default}
 #count{font-size:12px;color:var(--mute);margin-left:auto}
 #list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
-@media(max-width:900px){#list{max-height:45vh}}
 #list li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid #2a2c22;cursor:pointer}
 #list li:hover{background:#26291e}
 #list li.on{background:#2f3224;box-shadow:inset 3px 0 var(--acc)}
@@ -57,18 +81,20 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;back
 #list li.done .n{text-decoration:line-through;color:var(--mute)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:1px}
 
-main{display:grid;grid-template-rows:auto minmax(520px,1fr);min-height:0;overflow:auto}
+.mapcol{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.mapbox{position:relative;min-height:0}
+#pDetail,#items,#figs{flex:1;min-height:0;overflow:auto}
 .tabs{display:flex;gap:6px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:#11120c}
 .tabs button{padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
 .tabs button.on{background:var(--bg);color:var(--acc);border-color:var(--acc)}
 .beta{font-size:9px;font-weight:700;padding:0 4px;margin-left:3px;border:1px solid var(--hot);color:var(--hot);border-radius:3px;letter-spacing:.05em;vertical-align:2px}
 #detail{padding:16px 20px;border-bottom:1px solid var(--line)}
-#detail h2{font-size:34px}
+#detail h2{font-size:28px}
 #detail .en{color:var(--mute);font-size:17px;margin-top:2px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .meta span{font-size:12px;padding:2px 8px;border-radius:3px;background:#2b2e22}
 .meta .k{background:var(--acc);color:#16170f}
-.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 @media(max-width:1100px){.cols{grid-template-columns:1fr}}
 #detail h3{font-size:18px;color:var(--acc);margin:10px 0 6px;letter-spacing:.03em}
 ol.obj{margin:0;padding:0;list-style:none;display:grid;gap:6px}
@@ -87,7 +113,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .check.ok{border-color:var(--ok)}
 .check.ok.on{background:var(--ok)}
 
-#items,#figs{padding:14px 20px;border-bottom:1px solid var(--line);max-height:62vh;overflow:auto}
+#items,#figs{padding:14px 20px}
 .ibar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .ibar select,.ibar input[type=search]{padding:6px 8px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:14px}
 .ibar label{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
@@ -129,10 +155,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .it.have .nm{text-decoration:line-through}
 .it ul{margin:0;padding:2px 10px 8px 30px;font-size:12px}
 
-.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;min-height:520px}
-@media(max-width:700px){.mapwrap{grid-template-columns:1fr}}
-.mapcol{display:grid;grid-template-rows:auto auto 1fr;min-height:380px}
-.need{border-bottom:1px solid var(--line);background:var(--panel);padding:6px 10px}
+.need{position:absolute;z-index:1001;top:10px;left:56px;max-width:min(640px,calc(100% - 66px));border:1px solid var(--line);border-radius:6px;background:#1f2118f2;padding:6px 10px}
 .need summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}
 .need summary::-webkit-details-marker{display:none}
 .need summary b{color:var(--acc);font-family:"Barlow Condensed","Noto Sans KR",sans-serif;font-size:16px;letter-spacing:.03em}
@@ -154,14 +177,14 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .mapbar button.on{background:var(--acc);color:#16170f;border-color:var(--acc)}
 .mapbar button i{font-style:normal;font-size:11px;margin-left:4px;padding:0 5px;border-radius:8px;background:var(--hot);color:#fff}
 .mapbar select{margin-left:auto;padding:5px 8px;background:#121309;border:1px solid var(--line);border-radius:4px;font-size:13px}
-#map{background:#0d0e09;min-height:380px}
+#map{position:absolute;inset:0;background:#0d0e09}
 .leaflet-container{background:#0d0e09;font:inherit}
 .leaflet-tooltip{background:#11120c;color:var(--ink);border:1px solid var(--acc);font-size:12px;max-width:260px;white-space:normal}
 .leaflet-overlay-pane svg .hidden-layer{display:none}
 .pinIcon div{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #0008}
 .pinIcon.item div{border-radius:3px;transform:rotate(45deg)}
-.photos{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 60px)}
-@media(max-width:700px){.photos{flex-direction:row;border-left:0;border-top:1px solid var(--line)}.photos figure{width:150px;flex:none}}
+.photos{padding:12px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.photos h3,.photos p{grid-column:1/-1}
 .photos h3{font-size:16px;color:var(--acc)}
 .photos figure{margin:0;cursor:zoom-in}
 .photos img{width:100%;height:110px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block;background:#0d0e09}
@@ -177,12 +200,18 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 <header>
   <img class="face" src="header.jpg" alt="" width="34" height="34">
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
-  <span id="status">데이터 불러오는 중…</span><button id="reload" type="button">새로고침</button>
+  <button id="tL" class="tg" type="button" title="퀘스트 목록 보이기/숨기기">목록</button>
+  <span id="status">데이터 불러오는 중…</span>
+  <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="reload" type="button">새로고침</button>
 </header>
 <div class="app">
 <aside>
   <div class="filters">
     <input id="q" type="search" placeholder="퀘스트 검색 (한글 / English)" autocomplete="off">
+    <details class="fmore" id="fmore">
+    <summary><span>필터<b id="fN"></b></span>
+      <button id="clr" type="button" title="지도에 표시한 퀘스트 체크를 모두 해제 (완료 표시는 유지)">선택 초기화</button>
+      <span id="count"></span></summary>
     <div class="row">
       <select id="fTrader" aria-label="상인"><option value="">모든 상인</option></select>
       <select id="fMap" aria-label="지도"><option value="">모든 지도</option></select>
@@ -197,20 +226,34 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
     <div class="row">
       <label>내 레벨 <input id="fLevel" type="number" min="1" max="99" inputmode="numeric"></label>
       <label><input id="fKappa" type="checkbox"> 카파 필요</label>
-      <button id="clr" type="button" title="지도에 표시한 퀘스트 체크를 모두 해제 (완료 표시는 유지)">선택 초기화</button>
-      <span id="count"></span>
     </div>
+    </details>
   </div>
   <ul id="list"></ul>
 </aside>
-<main>
-<div>
+<main class="mapcol">
+    <div class="mapbar" id="mapbar"></div>
+    <div class="mapbox">
+      <details class="need" id="need" open>
+    <summary><b>필요 아이템</b><span id="needSum"></span>
+      <select id="nScope" aria-label="필요 아이템 범위">
+        <option value="map">표시한 퀘스트 · 이 지도에서 쓸 것</option><option value="all">표시한 퀘스트 · 전체 아이템</option><option value="maptodo">이 지도의 미완료 퀘스트 전체</option>
+      </select></summary>
+    <div class="chips" id="needBody"></div>
+  </details>
+      <div id="map"></div>
+    </div>
+</main>
+<div class="side" id="side">
   <nav class="tabs" id="tabs">
     <button type="button" data-tab="detail">퀘스트 상세</button>
     <button type="button" data-tab="items">필요 아이템</button>
     <button type="button" data-tab="figs">피규어 <span class="beta">BETA</span></button>
   </nav>
-  <section id="detail"><div class="empty">왼쪽에서 퀘스트를 고르세요. 체크박스를 켜면 목표 위치가 아래 지도에 표시되고, ✓ 버튼으로 완료 표시를 합니다.</div></section>
+  <div id="pDetail">
+  <section id="detail"><div class="empty">퀘스트 목록에서 퀘스트를 고르세요. 체크박스를 켜면 목표 위치가 지도에 표시되고, ✓ 버튼으로 완료 표시를 합니다.</div></section>
+  <div class="photos" id="photos"><h3>위치 사진</h3><p>퀘스트를 고르면 위키 사진이 여기에 작게 나옵니다.</p></div>
+  </div>
   <section id="items" hidden>
     <div class="ibar">
       <select id="iScope" aria-label="범위">
@@ -238,22 +281,8 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
     <div id="gBody"></div>
   </section>
 </div>
-<section class="mapwrap">
-  <div class="mapcol">
-    <details class="need" id="need" open>
-      <summary><b>필요 아이템</b><span id="needSum"></span>
-        <select id="nScope" aria-label="필요 아이템 범위">
-          <option value="map">표시한 퀘스트 · 이 지도에서 쓸 것</option><option value="all">표시한 퀘스트 · 전체 아이템</option><option value="maptodo">이 지도의 미완료 퀘스트 전체</option>
-        </select></summary>
-      <div class="chips" id="needBody"></div>
-    </details>
-    <div class="mapbar" id="mapbar"></div>
-    <div id="map"></div>
-  </div>
-  <div class="photos" id="photos"><h3>위치 사진</h3><p>퀘스트를 고르면 위키 사진이 여기에 작게 나옵니다.</p></div>
-</section>
-</main>
 </div>
+<nav class="mnav" id="mnav"><button type="button" data-pane="list">목록</button><button type="button" data-pane="side">상세</button><button type="button" data-pane="map">지도</button></nav>
 <div id="lb" role="dialog" aria-label="사진 크게 보기"><img alt=""><p></p><button class="check" type="button">닫기</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -415,6 +444,8 @@ function renderList(){
     (!st||(st==='checked'?checked.has(t.id):st==='done'?done.has(t.id):st==='todo'?!done.has(t.id):isAvail(t))));
   $('count').textContent=`${list.length}개 · 완료 ${done.size}`;
   $('clr').disabled=!checked.size;
+  const fn=[tr,mp,st,$('fFaction').value,$('fLevel').value,kp].filter(Boolean).length;
+  $('fN').textContent=fn?fn:'';
   $('list').innerHTML=list.map(t=>{const on=checked.has(t.id),dn=done.has(t.id);return `<li data-id="${esc(t.id)}" class="${t.id===active?'on':''}${dn?' done':''}">
     <input type="checkbox" ${on?'checked':''} aria-label="지도에 표시">
     <div class="b"><div class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</div>
@@ -454,7 +485,7 @@ function toggleDone(id){
 
 function setTab(t){
   tab=t==='items'||t==='figs'?t:'detail';store.set('pve.tab',tab);
-  ['detail','items','figs'].forEach(k=>$(k).hidden=tab!==k);
+  ['items','figs'].forEach(k=>$(k).hidden=tab!==k);$('pDetail').hidden=tab!=='detail';
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   if(tab==='figs')figErr=false;
   renderItems();renderFigs();
@@ -463,6 +494,7 @@ function setTab(t){
 function select(id,refresh=true){
   active=id;store.set('pve.active',id);
   if(tab!=='detail')setTab('detail');
+  if(refresh)showSide();
   renderDetail();loadPhotos(byId[id]);
   if(refresh)renderList();
 }
@@ -731,6 +763,7 @@ async function drawMap(){
   if(lmap){lmap.remove();lmap=null}
   const b=bnds(cfg.bounds);
   lmap=L.map('map',{crs:project(cfg),minZoom:-2,maxZoom:(cfg.maxZoom??5)+1,zoomSnap:.25,attributionControl:true});
+  mapSized=!!$('map').offsetWidth;
   lmap.attributionControl.setPrefix('').addAttribution('지도: tarkov.dev · 데이터: json.tarkov.dev');
   lmap.fitBounds(b);
   if(cfg.tilePath)L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds:b,maxNativeZoom:cfg.maxZoom,maxZoom:(cfg.maxZoom??5)+1}).addTo(lmap);
@@ -805,7 +838,7 @@ function focusObj(oid){
     lmap.fitBounds(L.latLngBounds(ms.map(m=>m.getLatLng())).pad(.6),{maxZoom:(cfg.maxZoom??4)});ms[0].openTooltip();
   };
   if(!pts.some(p=>p.map===curMap)){curMap=pts[0].map;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap();go()}else go();
-  $('map').scrollIntoView({behavior:'smooth',block:'nearest'});
+  setPane('map');
 }
 
 // ---------- 위키 사진 ----------
@@ -934,6 +967,38 @@ $('mapbar').addEventListener('change',e=>{if(e.target.id==='floor')setFloor(+e.t
 $('photos').addEventListener('click',e=>{const f=e.target.closest('figure');if(!f)return;const p=photoCache[active]?.[+f.dataset.i];if(!p)return;const lb=$('lb');lb.querySelector('img').src=p.full;lb.querySelector('img').referrerPolicy='no-referrer';lb.querySelector('p').textContent=p.cap;lb.classList.add('on')});
 $('lb').addEventListener('click',()=>$('lb').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
+// ---------- 화면 배치 ----------
+// 넓은 화면: 목록 | 지도 | 패널 (양쪽은 접을 수 있음). 좁은 화면: 아래 버튼으로 한 번에 하나씩.
+const app=document.querySelector('.app');
+let mapSized=true;
+function fitMap(){
+  if(!lmap)return;
+  lmap.invalidateSize();
+  if(!mapSized&&$('map').offsetWidth){mapSized=true;lmap.fitBounds(bnds(maps[curMap].cfg.bounds))}
+}
+function setPane(p){
+  app.dataset.pane=p;
+  $('mnav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pane===p));
+  setTimeout(fitMap,0);
+}
+function setSide(k,hide){
+  app.classList.toggle(k,hide);
+  $(k==='hideL'?'tL':'tR').setAttribute('aria-pressed',String(!hide));
+  setTimeout(fitMap,0);
+}
+function showSide(){
+  if(app.classList.contains('hideR'))setSide('hideR',false);
+  if(app.dataset.pane!=='side')setPane('side');
+}
+setSide('hideL',store.get('pve.hideL',false));
+setSide('hideR',store.get('pve.hideR',innerWidth>900&&innerWidth<1300));
+setPane('list');
+$('fmore').open=store.get('pve.fopen',false);
+$('fmore').addEventListener('toggle',()=>store.set('pve.fopen',$('fmore').open));
+$('tL').addEventListener('click',()=>{const h=!app.classList.contains('hideL');setSide('hideL',h);store.set('pve.hideL',h)});
+$('tR').addEventListener('click',()=>{const h=!app.classList.contains('hideR');setSide('hideR',h);store.set('pve.hideR',h)});
+$('mnav').addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)setPane(b.dataset.pane)});
+addEventListener('resize',()=>setTimeout(fitMap,0));
 $('reload').addEventListener('click',()=>load(true).catch(err));
 function err(e){console.error(e);
   $('status').textContent='불러오기 실패: '+e.message;
