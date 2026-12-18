@@ -142,6 +142,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .spot .who img{width:24px;height:24px;object-fit:contain}
 .wimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:#0d0e09;cursor:zoom-in;display:block}
 #items h3,#figs h3{font-size:18px;color:var(--acc);margin:14px 0 6px;letter-spacing:.03em}
+#figs h3 small{font:400 12px "Noto Sans KR",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-left:6px}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;align-items:start}
 .it{background:#1e2017;border:1px solid var(--line);border-radius:6px}
 .it summary{display:flex;gap:8px;align-items:center;padding:6px 8px;cursor:pointer;list-style:none}
@@ -319,6 +320,7 @@ $('fLevel').value=store.get('pve.level','');$('fFaction').value=store.get('pve.f
 // 피규어 탭
 const WIKI='https://escapefromtarkov.fandom.com/api.php?format=json&formatversion=2&origin=*&';
 const OLD_FIGS=new Set(['573478bc24597738002c6175','59e3639286f7741777737013','59e3658a86f7741776641ac4','5bc9bc53d4351e00367fbcee','5e54f62086f774219b0f1937','62a091170b9d3c46de5b6cf2']);
+const FIG_CATS=[['pmc','PMC'],['scav','스캐브 / Scavs'],['trader','상인 / Traders'],['boss','보스 / Bosses'],['etc','기타 / Other (위키에 분류 없음)']];
 const CONT={'dead-scav':['#e2683c','죽은 스캐브'],'plastic-suitcase':['#5fb3d9','여행 가방'],'duffle-bag':['#d9c27a','더플백']};
 const figHave=store.get('pve.fig',{}),contOn=new Set(store.get('pve.cont',[])),wikiImg={};
 let nameKo=id=>id,nameEn=id=>id,figCand=[],figs=null,figLoading=false,figErr=false,figMap='',figNeed={},contData=null,contLayer=null;
@@ -620,6 +622,9 @@ function parseFig(wt){
     if(f&&cur&&out.maps[cur].length)out.maps[cur].at(-1).img.push(f[1].trim());
   });
   sec('Quests').split('\n').forEach(line=>{const b=line.match(/^\*+\s*(.*)$/);const t=b&&clean(b[1]);if(t)out.quests.push(t)});
+  // 분류: 위키 퀘스트 문구 "... or N of the other Boss figurines"에서 읽습니다 (프레스티지 퀘스트의 묶음).
+  const cm=sec('Quests').match(/other\s+\[*(PMC|Scav|Trader|Boss)\w*\]*\s+figurines/i);
+  out.cat=cm?cm[1].toLowerCase():'etc';
   Object.keys(out.maps).forEach(m=>out.maps[m].length||delete out.maps[m]);
   return out;
 }
@@ -695,7 +700,10 @@ function renderFigs(){
     <div class="fbody">${open.has(f.id)?figDetail(f):''}</div></details>`};
   $('gBody').innerHTML=figMap
     ?`<h3>${esc(maps[figMap]?.name||figMap)} (${per[figMap]}곳)</h3><div class="spots">${list.flatMap(f=>(f.maps[figMap]||[]).map(sp=>spotRow(f,sp,true))).join('')}</div>`
-    :list.length?`<div class="igrid">${list.map(card).join('')}</div>`:'<div class="empty">조건에 맞는 피규어가 없어요.</div>';
+    :list.length?FIG_CATS.map(([k,label])=>{
+        const g=list.filter(f=>f.cat===k),all=figs.filter(f=>f.cat===k);
+        return g.length?`<h3>${label} <small>보유 ${all.reduce((a,f)=>a+cnt(f.id),0)}개 · ${all.filter(f=>cnt(f.id)).length}/${all.length}종</small></h3><div class="igrid">${g.map(card).join('')}</div>`:'';
+      }).join(''):'<div class="empty">조건에 맞는 피규어가 없어요.</div>';
   loadWikiImgs($('gBody'));
 }
 // 피규어가 나오는 컨테이너 위치 (tarkov.dev 지도 데이터, 처음 켤 때만 받음)
