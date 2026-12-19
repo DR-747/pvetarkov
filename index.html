@@ -108,6 +108,11 @@ ol.obj .ko{font-weight:500}
 ol.obj .en{font-size:13px;color:var(--mute)!important;margin:0!important}
 ol.obj .t{font-size:11px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
 ol.obj .pin{color:var(--hot)}
+ol.obj.opt li{border-style:dashed;background:none}
+ol.obj.opt .ko{font-weight:400}
+ol.obj .optag{padding:0 5px;border:1px dashed var(--mute);border-radius:3px}
+#detail a{overflow-wrap:anywhere}
+#detail h3 small{font:400 12px "Noto Sans KR",system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-left:6px}
 ul.plain{margin:0;padding-left:18px;font-size:14px}
 .empty{color:var(--mute);padding:30px 0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -536,13 +541,17 @@ function renderDetail(){
   const on=checked.has(t.id),dn=done.has(t.id);
   const keys=[...new Set(t.objectives.flatMap(o=>(o.requiredKeys||[]).map(k=>k.map(i=>i.name).join(' 또는 '))))];
   const start=rewardLis(t.startRewards),fin=rewardLis(t.finishRewards);
+  // 필수 목표와 선택 목표를 나눠서 보여 줍니다.
+  const objLi=o=>{const n=t.pts.filter(p=>p.o===o).length;return `<li data-o="${esc(o.id)}" class="${n?'has':''}">
+    <div class="ko">${esc(o.description)}</div>${o.en!==o.description?`<div class="en">${esc(o.en)}</div>`:''}
+    <div class="t"><span>${esc(TYPE[o.type]||o.type)}</span>${o.optional?'<span class="optag">선택</span>':''}${itemsTxt(o).map(s=>`<span>${esc(s)}</span>`).join('')}${n?`<span class="pin">📍 ${n}곳</span>`:''}</div></li>`};
+  const req=t.objectives.filter(o=>!o.optional),opt=t.objectives.filter(o=>o.optional);
   $('detail').innerHTML=`<h2>${esc(t.name)}</h2>${t.en!==t.name?`<div class="en">${esc(t.en)}</div>`:''}
   <div class="meta"><span>${esc(t.trader.name)}${t.traderEn!==t.trader.name?' / '+esc(t.traderEn):''}</span><span>최소 레벨 ${t.minPlayerLevel||1}</span>${t.map?`<span>${esc(t.map.name)}</span>`:''}<span>경험치 ${(t.experience||0).toLocaleString()}</span>${t.kappaRequired?'<span class="k">카파 필요</span>':''}${t.lightkeeperRequired?'<span class="k">라이트키퍼 필요</span>':''}${t.factionName&&t.factionName!=='Any'?`<span>${esc(t.factionName)} 전용</span>`:''}</div>
   <div class="btns"><button class="check ${on?'on':''}" id="chk" type="button">${on?'✓ 지도에 표시 중':'지도에 목표 표시'}</button>
   <button class="check ok ${dn?'on':''}" id="dnb" type="button">${dn?'✓ 완료함':'완료로 표시'}</button></div>
-  <div class="cols"><div><h3>목표 / Objectives</h3><ol class="obj">${t.objectives.map(o=>{const n=t.pts.filter(p=>p.o===o).length;return `<li data-o="${esc(o.id)}" class="${n?'has':''}">
-    <div class="ko">${esc(o.description)}</div>${o.en!==o.description?`<div class="en">${esc(o.en)}</div>`:''}
-    <div class="t"><span>${esc(TYPE[o.type]||o.type)}</span>${o.optional?'<span>선택</span>':''}${itemsTxt(o).map(s=>`<span>${esc(s)}</span>`).join('')}${n?`<span class="pin">📍 ${n}곳</span>`:''}</div></li>`}).join('')}</ol></div>
+  <div class="cols"><div><h3>${opt.length?'필수 목표 / Required':'목표 / Objectives'}</h3><ol class="obj">${req.map(objLi).join('')}</ol>
+  ${opt.length?`<h3>선택 목표 / Optional <small>하지 않아도 퀘스트는 완료됩니다</small></h3><ol class="obj opt">${opt.map(objLi).join('')}</ol>`:''}</div>
   <div>${keys.length?`<h3>필요 열쇠</h3><ul class="plain">${keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
   ${t.taskRequirements.length?`<h3>선행 퀘스트</h3><ul class="plain">${t.taskRequirements.map(q=>`<li>${goLink(q.task)} (${q.status.map(s=>STATUS[s]||s).join('/')})${done.has(q.task.id)?' ✓':''}</li>`).join('')}</ul>`:''}
   ${t.traderRequirements.length?`<h3>상인 조건</h3><ul class="plain">${t.traderRequirements.map(q=>`<li>${esc(q.trader.name)} ${q.type==='level'?'LL':q.type==='reputation'?'평판':esc(q.type)} ${esc(q.value)} ${esc(CMP[q.cmp]||q.cmp)}</li>`).join('')}</ul>`:''}
@@ -812,9 +821,9 @@ function drawMarkers(){
     const t=byId[id];if(!t)return;const col=colorOf(id);
     t.pts.filter(p=>p.map===curMap).forEach(p=>{
       const fl=layerOf(cfg,p.p);
-      const poly=p.outline?.length>2?L.polygon(p.outline.map(v=>[v.z,v.x]),{color:col,weight:1.5,fillOpacity:.15,interactive:false}).addTo(markerLayer):null;
-      const mk=L.marker(pos(p.p),{icon:L.divIcon({className:'pinIcon '+p.kind,html:`<div style="background:${col}"></div>`,iconSize:[16,16]}),riseOnHover:true})
-        .bindTooltip(`<b>${esc(t.name)}</b><br>${esc(p.o.description)}${p.o.en!==p.o.description?`<br><span style="color:#a39f8b">${esc(p.o.en)}</span>`:''}<br>${fl<0?'기본 층':esc(floorName(cfg.layers[fl].name))} · 높이 ${p.p.y.toFixed(1)}`)
+      const poly=p.outline?.length>2?L.polygon(p.outline.map(v=>[v.z,v.x]),{color:col,weight:1.5,fillOpacity:.15,interactive:false,dashArray:p.o.optional?'5 5':null}).addTo(markerLayer):null;
+      const mk=L.marker(pos(p.p),{icon:L.divIcon({className:'pinIcon '+p.kind,html:p.o.optional?`<div style="background:#16170f;border-color:${col}"></div>`:`<div style="background:${col}"></div>`,iconSize:[16,16]}),riseOnHover:true})
+        .bindTooltip(`<b>${esc(t.name)}</b>${p.o.optional?' · 선택 목표':''}<br>${esc(p.o.description)}${p.o.en!==p.o.description?`<br><span style="color:#a39f8b">${esc(p.o.en)}</span>`:''}<br>${fl<0?'기본 층':esc(floorName(cfg.layers[fl].name))} · 높이 ${p.p.y.toFixed(1)}`)
         .on('click',()=>{select(t.id)})
         .addTo(markerLayer);
       marks.push({mk,poly,fl});
