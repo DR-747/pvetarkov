@@ -146,6 +146,19 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .ibar label i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #000}
 .ibar .gc{font-size:13px;color:var(--mute)}
 #gMaps{max-height:none;margin:0 0 10px}
+.tabs{overflow-x:auto}
+.tabs button{flex:none;white-space:nowrap}
+.mapbar .ovs{flex-wrap:wrap;justify-content:flex-end}
+.mapbar .ovs button,.mapbar .ovs select{flex:none;white-space:nowrap;max-width:100%}
+#gNb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;background:#1e2017}
+#gNb select{padding:4px 8px;background:#121309;border:1px solid var(--line);border-radius:6px;font-size:13px}
+#gNb .nbc{font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
+#gNb .nbc b{color:var(--acc);margin-left:4px}
+#gNb .nbc.ok{border-color:var(--ok);color:var(--ok)}
+#gNb .nbc.ok b{color:var(--ok)}
+#gNb small{flex-basis:100%;font-size:12px;color:var(--mute)}
+#gCats{max-height:none;margin:0 0 8px}
+#gMore{font-size:12px;color:var(--mute);margin:10px 0 0}
 .chip.sel{background:var(--acc);color:#16170f;border-color:var(--acc)}
 .chip.sel b{color:#16170f}
 .fig.got{border-color:var(--ok)}
@@ -338,7 +351,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
   <section id="figs" hidden>
     <div class="ibar">
       <select id="gShow" aria-label="표시할 피규어">
-        <option value="">전체 피규어</option><option value="miss">없는 것만</option><option value="quest">퀘스트에 필요한 것만</option>
+        <option value="">전체 피규어</option><option value="miss">없는 것만</option><option value="quest">퀘스트에 필요한 것만</option><option value="nb">고른 프레스티지에 필요한 것만</option>
       </select>
       <input id="gQ" type="search" placeholder="피규어 검색" autocomplete="off">
       <span class="gc">지도에 표시:</span>
@@ -346,9 +359,12 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
       <label><input type="checkbox" data-c="plastic-suitcase"><i style="background:#5fb3d9"></i> 여행 가방</label>
       <label><input type="checkbox" data-c="duffle-bag"><i style="background:#d9c27a"></i> 더플백</label>
     </div>
+    <div id="gNb" hidden></div>
     <div id="gSum"></div>
+    <div class="chips" id="gCats"></div>
     <div class="chips" id="gMaps"></div>
     <div id="gBody"></div>
+    <p id="gMore">다른 사이트에서 더 보기: <a href="https://tarkov-stammtisch.de/en/tarkov/figures" target="_blank" rel="noopener">Tarkov Stammtisch 피규어 스폰 지도</a> (좌표와 확률) · <a href="https://vbs-raid-kit.pages.dev/#figs" target="_blank" rel="noopener">VBS Raid Kit</a> (패치 뒤 유저들이 찾은 위치 사진)</p>
   </section>
   <section id="col" hidden>
     <div class="ibar">
@@ -400,7 +416,7 @@ const OLD_FIGS=new Set(['573478bc24597738002c6175','59e3639286f7741777737013','5
 const FIG_CATS=[['pmc','PMC'],['scav','스캐브 / Scavs'],['trader','상인 / Traders'],['boss','보스 / Bosses'],['etc','기타 / Other (위키에 분류 없음)']];
 const CONT={'dead-scav':['#e2683c','죽은 스캐브'],'plastic-suitcase':['#5fb3d9','여행 가방'],'duffle-bag':['#d9c27a','더플백']};
 const figHave=store.get('pve.fig',{}),contOn=new Set(store.get('pve.cont',[])),wikiImg={};
-let nameKo=id=>id,nameEn=id=>id,figCand=[],figs=null,figLoading=false,figErr=false,figMap='',figNeed={},contData=null,contLayer=null;
+let nameKo=id=>id,nameEn=id=>id,figCand=[],figs=null,figLoading=false,figErr=false,figMap='',figCat='',figNeed={},contData=null,contLayer=null;
 // 지도 위에 덧그리는 것: ex 탈출구, lb 지명, sat 위성 지도
 const ovOn=new Set(store.get('pve.ov',['ex','lb']));
 // 지도 종류: draw 약도(기본), sat 위성, 그 밖에는 tarkov.dev에 실린 그림 지도의 key (2D, 3D)
@@ -824,6 +840,8 @@ function parseFig(wt){
   // 분류: 위키 퀘스트 문구 "... or N of the other Boss figurines"에서 읽습니다 (프레스티지 퀘스트의 묶음).
   const cm=sec('Quests').match(/other\s+\[*(PMC|Scav|Trader|Boss)\w*\]*\s+figurines/i);
   out.cat=cm?cm[1].toLowerCase():'etc';
+  // 프레스티지 퀘스트(New Beginning) 요구: "2 of these, or 2 of the other Boss figurines ... (Prestige 2)" 또는 "1 needs to be found ... (Prestige 5)"
+  out.nb=out.quests.map(q=>{const l=q.match(/New Beginning \(Prestige (\d)\)/),n=q.match(/^(\d+)/);return l&&n?{lvl:+l[1],n:+n[1],group:/of the other/i.test(q),fir:/in raid/i.test(q)}:null}).filter(Boolean);
   Object.keys(out.maps).forEach(m=>out.maps[m].length||delete out.maps[m]);
   return out;
 }
@@ -884,7 +902,25 @@ function renderFigs(){
   tasks.forEach(t=>{if(done.has(t.id)||!facOk(t))return;t.objectives.forEach(o=>{if(o.type==='giveItem'&&!o.optional&&o.items?.length===1)(figNeed[o.items[0].id]??=[]).push({t,c:o.count||1,fir:o.foundInRaid})})});
   const cnt=id=>figHave[id]||0,short=f=>(figNeed[f.id]||[]).reduce((a,x)=>a+x.c,0)-cnt(f.id);
   const q=$('gQ').value.trim().toLowerCase(),show=$('gShow').value;
-  const list=figs.filter(f=>(!q||(f.name+' '+f.en).toLowerCase().includes(q))&&(show==='miss'?!cnt(f.id):show==='quest'?short(f)>0:true));
+  // 프레스티지별 요구 수를 위키 문구에서 모읍니다: 묶음별 개수(1~4단계) 또는 지정 피규어(5~6단계).
+  const NB={};
+  figs.forEach(f=>(f.nb||[]).forEach(r=>{const L=NB[r.lvl]??={g:{},spec:[],fir:false};L.fir||=r.fir;if(r.group)L.g[f.cat]=Math.max(L.g[f.cat]||0,r.n);else L.spec.push({f,n:r.n})}));
+  const lvls=Object.keys(NB).map(Number).sort((a,b)=>a-b);
+  let lvl=+store.get('pve.nbLvl',2);if(!NB[lvl])lvl=lvls[0];
+  const cur=NB[lvl],held=k=>figs.filter(f=>f.cat===k).reduce((a,f)=>a+cnt(f.id),0);
+  const nbNeed=f=>!!cur&&(cur.spec.some(s=>s.f===f&&cnt(f.id)<s.n)||(cur.g[f.cat]>0&&held(f.cat)<cur.g[f.cat]));
+  $('gNb').hidden=!cur;
+  if(cur){
+    const gs=FIG_CATS.filter(([k])=>cur.g[k]).map(([k,label])=>{const h=held(k),n=cur.g[k];return `<span class="nbc${h>=n?' ok':''}">${label}<b>${Math.min(h,n)}/${n}</b></span>`});
+    const ss=cur.spec.map(s=>{const h=cnt(s.f.id);return `<span class="nbc${h>=s.n?' ok':''}">${esc(s.f.name)}<b>${Math.min(h,s.n)}/${s.n}</b></span>`});
+    const doneN=FIG_CATS.filter(([k])=>cur.g[k]&&held(k)>=cur.g[k]).length+cur.spec.filter(s=>cnt(s.f.id)>=s.n).length,all=gs.length+ss.length;
+    $('gNb').innerHTML=`<select id="gLvl" aria-label="프레스티지 단계">${lvls.map(l=>`<option value="${l}"${l===lvl?' selected':''}>New Beginning · 프레스티지 ${l}</option>`).join('')}</select>${gs.join('')}${ss.join('')}
+      <small>${all}개 중 ${doneN}개 충족 · ${cur.fir?'레이드에서 찾은(FIR) 피규어만 인정':'FIR이 아니어도 됨'} · 요구 수는 위키 기준이고, 보유 수는 아래에서 직접 적은 값입니다</small>`;
+  }
+  const base=figs.filter(f=>(!q||(f.name+' '+f.en).toLowerCase().includes(q))&&(show==='miss'?!cnt(f.id):show==='quest'?short(f)>0:show==='nb'?nbNeed(f):true));
+  if(figCat&&!base.some(f=>f.cat===figCat))figCat='';
+  $('gCats').innerHTML=[['','전체'],...FIG_CATS].map(([k,label])=>{const n=k?base.filter(f=>f.cat===k).length:base.length;return n||!k?`<button type="button" class="chip${k===figCat?' sel':''}" data-gc="${k}">${label.replace(/ \(.*\)$/,'')} <b>${n}</b></button>`:''}).join('');
+  const list=figCat?base.filter(f=>f.cat===figCat):base;
   const per={};list.forEach(f=>Object.entries(f.maps).forEach(([m,s])=>per[m]=(per[m]||0)+s.length));
   if(figMap&&!per[figMap])figMap='';
   $('gSum').textContent=`보유 ${figs.filter(f=>cnt(f.id)).length}/${figs.length}종 · 표시 ${list.length}종 · 위키에 등록된 위치 ${Object.values(per).reduce((a,b)=>a+b,0)}곳 · 위치는 위키 기준이고 스폰이 보장되지는 않습니다`;
@@ -1188,6 +1224,7 @@ $('iScope').addEventListener('change',()=>{store.set('pve.scope',$('iScope').val
 $('iQ').addEventListener('input',renderItems);
 $('iHide').addEventListener('change',renderItems);
 $('gShow').addEventListener('change',renderFigs);
+$('gNb').addEventListener('change',e=>{if(e.target.id==='gLvl'){store.set('pve.nbLvl',+e.target.value);renderFigs()}});
 $('gQ').addEventListener('input',renderFigs);
 $('figs').addEventListener('change',e=>{
   const c=e.target.dataset?.c;if(!c)return;
@@ -1201,6 +1238,8 @@ $('figs').addEventListener('click',e=>{
     n?figHave[id]=n:delete figHave[id];store.set('pve.fig',figHave);
     return renderFigs();
   }
+  const gc=e.target.closest('[data-gc]');
+  if(gc){figCat=gc.dataset.gc;return renderFigs()}
   const m=e.target.closest('[data-gm]');
   if(m){
     const k=m.dataset.gm;figMap=figMap===k?'':k;renderFigs();$('figs').scrollTop=0;
