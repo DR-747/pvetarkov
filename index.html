@@ -61,8 +61,6 @@ header{flex:none}
   .app[data-pane=list]>aside{display:flex;width:auto;border-right:0}
   .app[data-pane=map]>.mapcol{display:grid}
   .app[data-pane=side]>.side{display:flex;width:auto;border-left:0}
-  .app .mapbar{flex-wrap:nowrap;overflow-x:auto}
-  .app .mapbar button,.app .mapbar select{flex:none;margin-left:0}
   .app .need{left:50px;max-width:calc(100% - 58px)}
   .mnav{display:flex;flex:none;border-top:1px solid var(--line);background:#11120c}
   .mnav button{flex:1;padding:12px 0;border:0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
@@ -91,7 +89,8 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;back
 #list li:hover{background:#26291e}
 #list li.on{background:#2f3224;box-shadow:inset 3px 0 var(--acc)}
 #list input{width:18px;height:18px;margin-top:3px;accent-color:var(--acc);flex:none;cursor:pointer}
-#list .b{flex:1}
+#list .b{flex:1;display:block;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#list .b>span{display:block}
 #list .n{font-weight:500}
 #list .e{font-size:12px;color:var(--mute)}
 #list .m{font-size:11px;color:var(--mute)}
@@ -104,10 +103,10 @@ aside{border-right:1px solid var(--line);display:flex;flex-direction:column;back
 .mapcol{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 .mapbox{position:relative;min-height:0}
 #pDetail,#items,#figs{flex:1;min-height:0;overflow:auto}
-.tabs{display:flex;gap:6px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:#11120c}
-.tabs button{padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
+.tabs{display:flex;gap:3px;padding:10px 8px 0;border-bottom:1px solid var(--line);background:#11120c;scrollbar-width:none}
+.tabs button{padding:7px 7px;font-size:13px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
 .tabs button.on{background:var(--bg);color:var(--acc);border-color:var(--acc)}
-.beta{font-size:9px;font-weight:700;padding:0 4px;margin-left:3px;border:1px solid var(--hot);color:var(--hot);border-radius:3px;letter-spacing:.05em;vertical-align:2px}
+.beta{font-size:9px;font-weight:700;padding:0 3px;margin-left:1px;border:1px solid var(--hot);color:var(--hot);border-radius:3px;letter-spacing:.05em;vertical-align:2px}
 #detail{padding:16px 20px;border-bottom:1px solid var(--line)}
 #detail h2{font-size:28px}
 #detail .en{color:var(--mute);font-size:17px;margin-top:2px}
@@ -226,6 +225,13 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 #credits .close{margin-top:14px}
 #mapnote{position:absolute;z-index:1001;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#1f2118f2;font-size:12px;color:var(--mute)}
 .mapbar .ovs select{margin-left:0}
+.mapbar .maps{position:relative;flex:1 1 300px;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+.mapbar .maps button{flex:none;white-space:nowrap}
+.mapbar .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.mapbar .ctl .ovs{margin-left:0}
+.mapbar .ctl select{margin-left:0;max-width:120px}
+.skip{position:absolute;left:-999px;top:8px;z-index:3000;padding:6px 10px;border-radius:4px;background:var(--acc);color:#16170f;font-weight:500}
+.skip:focus{left:8px}
 .leaflet-container{background:#0d0e09;font:inherit}
 .leaflet-tooltip{background:#11120c;color:var(--ink);border:1px solid var(--acc);font-size:12px;max-width:260px;white-space:normal}
 .leaflet-overlay-pane svg .hidden-layer{display:none}
@@ -277,6 +283,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 </style>
 </head>
 <body>
+<a class="skip" href="#mapbar">지도로 건너뛰기</a><a class="skip" href="#side">패널로 건너뛰기</a>
 <header>
   <img class="face" src="header.jpg" alt="" width="34" height="34">
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
@@ -286,7 +293,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
   <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="cred" type="button">크레딧</button><button id="reload" type="button">새로고침</button>
 </header>
 <div class="app">
-<aside>
+<aside aria-label="퀘스트 목록">
   <div class="filters">
     <input id="q" type="search" placeholder="퀘스트 검색 (한글 / English)" autocomplete="off">
     <details class="fmore" id="fmore">
@@ -312,8 +319,8 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
   </div>
   <ul id="list"></ul>
 </aside>
-<main class="mapcol">
-    <div class="mapbar" id="mapbar"></div>
+<main class="mapcol" aria-label="지도">
+    <div class="mapbar" id="mapbar" tabindex="-1"></div>
     <div class="mapbox">
       <details class="need" id="need" open>
     <summary><b>필요 아이템</b><span id="needSum"></span>
@@ -326,13 +333,13 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
       <div id="mapnote" hidden></div>
     </div>
 </main>
-<div class="side" id="side">
-  <nav class="tabs" id="tabs">
-    <button type="button" data-tab="detail">퀘스트 상세</button>
-    <button type="button" data-tab="items">필요 아이템</button>
-    <button type="button" data-tab="figs">피규어 <span class="beta">BETA</span></button>
-    <button type="button" data-tab="col">수집가</button>
-  </nav>
+<div class="side" id="side" role="complementary" aria-label="퀘스트 상세와 도구" tabindex="-1">
+  <div class="tabs" id="tabs" role="tablist" aria-label="패널 내용">
+    <button type="button" role="tab" aria-controls="pDetail" data-tab="detail">퀘스트 상세</button>
+    <button type="button" role="tab" aria-controls="items" data-tab="items">필요 아이템</button>
+    <button type="button" role="tab" aria-controls="figs" data-tab="figs">피규어 <span class="beta">BETA</span></button>
+    <button type="button" role="tab" aria-controls="col" data-tab="col">수집가</button>
+  </div>
   <div id="pDetail">
   <section id="detail"><div class="empty">퀘스트 목록에서 퀘스트를 고르세요. 체크박스를 켜면 목표 위치가 지도에 표시되고, ✓ 버튼으로 완료 표시를 합니다.</div></section>
   <div class="photos" id="photos"><h3>위치 사진</h3><p>퀘스트를 고르면 위키 사진이 여기에 작게 나옵니다.</p></div>
@@ -562,12 +569,15 @@ function renderList(){
   $('clr').disabled=!checked.size;
   const fn=[tr,mp,st,$('fFaction').value,$('fLevel').value,kp].filter(Boolean).length;
   $('fN').textContent=fn?fn:'';
+  const fa=document.activeElement,fId=fa?.closest?.('#list li')?.dataset.id,fCls=fa?.className;
   $('list').innerHTML=list.map(t=>{const on=checked.has(t.id),dn=done.has(t.id);return `<li data-id="${esc(t.id)}" class="${t.id===active?'on':''}${dn?' done':''}">
     <input type="checkbox" ${on?'checked':''} aria-label="지도에 표시">
-    <div class="b"><div class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</div>
-    ${t.en!==t.name?`<div class="e">${esc(t.en)}</div>`:''}
-    <div class="m">${t.wiki?'<span class="wtag" style="margin:0 4px 0 0">위키</span>':''}${esc(t.trader.name)} · Lv ${t.minPlayerLevel||1}${t.map?' · '+esc(t.map.name):t.mapsTxt?' · '+esc(t.mapsTxt):''}${t.pts.length?' · 📍'+t.pts.length:''}</div></div>
+    <button class="b" type="button"${t.id===active?' aria-current="true"':''}><span class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</span>
+    ${t.en!==t.name?`<span class="e">${esc(t.en)}</span>`:''}
+    <span class="m">${t.wiki?'<span class="wtag" style="margin:0 4px 0 0">위키</span>':''}${esc(t.trader.name)} · Lv ${t.minPlayerLevel||1}${t.map?' · '+esc(t.map.name):t.mapsTxt?' · '+esc(t.mapsTxt):''}${t.pts.length?' · 📍'+t.pts.length:''}</span></button>
     <button class="dn" type="button" title="완료 표시" aria-label="완료 표시" aria-pressed="${dn}">✓</button></li>`}).join('');
+  // 키보드로 고른 뒤에도 초점이 그 줄에 남게 합니다.
+  if(fId){const li=$('list').querySelector(`li[data-id="${CSS.escape(fId)}"]`);(fCls==='dn'?li?.querySelector('.dn'):fCls==='b'?li?.querySelector('.b'):li?.querySelector('input'))?.focus({preventScroll:true})}
 }
 
 function refresh(rebuildMap){
@@ -602,7 +612,7 @@ function toggleDone(id){
 function setTab(t){
   tab=['items','figs','col'].includes(t)?t:'detail';store.set('pve.tab',tab);
   ['items','figs','col'].forEach(k=>$(k).hidden=tab!==k);$('pDetail').hidden=tab!=='detail';
-  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('tabs').querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(tab==='figs')figErr=false;
   renderItems();renderFigs();renderCol();
 }
@@ -648,7 +658,7 @@ function renderDetail(){
   const keys=[...new Set(t.objectives.flatMap(o=>(o.requiredKeys||[]).map(k=>k.map(i=>i.name).join(' 또는 '))))];
   const start=rewardLis(t.startRewards),fin=rewardLis(t.finishRewards);
   // 필수 목표와 선택 목표를 나눠서 보여 줍니다.
-  const objLi=o=>{const n=t.pts.filter(p=>p.o===o).length;return `<li data-o="${esc(o.id)}" class="${n?'has':''}">
+  const objLi=o=>{const n=t.pts.filter(p=>p.o===o).length;return `<li data-o="${esc(o.id)}" class="${n?'has':''}"${n?' tabindex="0" role="button" title="지도에서 보기"':''}>
     <div class="ko">${esc(o.description)}</div>${o.en!==o.description?`<div class="en">${esc(o.en)}</div>`:''}
     <div class="t"><span>${esc(TYPE[o.type]||o.type)}</span>${o.optional?'<span class="optag">선택</span>':''}${itemsTxt(o).map(s=>`<span>${esc(s)}</span>`).join('')}${n?`<span class="pin">📍 ${n}곳</span>`:''}</div></li>`};
   const req=t.objectives.filter(o=>!o.optional),opt=t.objectives.filter(o=>o.optional);
@@ -1030,9 +1040,13 @@ function renderMapBar(){
   const n=i=>fl[i]?` (${fl[i]})`:'';
   const st=styleOf(cfg),pic=st!=='draw'&&st!=='sat';
   const styles=cfg?[['draw',cfg.svgPath?'약도':'기본 지도'],...(cfg.svgPath&&cfg.tilePath?[['sat','위성 지도']]:[]),...(cfg.alts||[]).map(a=>[a.key,altLabel(a),a.projection])]:[];
-  $('mapbar').innerHTML=ms.filter((m,i,a)=>a.findIndex(x=>x.cfg===m.cfg&&x.name===m.name)===i).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name)).map(m=>`<button type="button" data-m="${esc(m.id)}" class="${m.id===curMap?'on':''}">${esc(m.name)}${cnt[m.id]?`<i>${cnt[m.id]}</i>`:''}</button>`).join('')+
+  const keepX=$('mapbar').querySelector('.maps')?.scrollLeft||0;
+  $('mapbar').innerHTML='<div class="maps" role="group" aria-label="지도 선택">'+ms.filter((m,i,a)=>a.findIndex(x=>x.cfg===m.cfg&&x.name===m.name)===i).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name)).map(m=>`<button type="button" data-m="${esc(m.id)}" class="${m.id===curMap?'on':''}" aria-pressed="${m.id===curMap}">${esc(m.name)}${cnt[m.id]?`<i>${cnt[m.id]}</i>`:''}</button>`).join('')+'</div><div class="ctl">'+
    `<span class="ovs">${pic?'':`<button type="button" data-ov="ex" class="ov${ovOn.has('ex')?' on':''}" title="탈출구와 다른 지도로 가는 이동 지점">탈출구</button>${cfg?.labels?.length?`<button type="button" data-ov="lb" class="ov${ovOn.has('lb')?' on':''}" title="장소 이름">지명</button>`:''}`}${styles.length>1?`<select id="mstyle" aria-label="지도 종류" title="지도 종류">${styles.map(([v,l,pj])=>`<option value="${esc(v)}" data-p="${esc(pj||'')}"${v===st?' selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</span>`+
-   (cfg?.layers?.length&&!pic?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'');
+   (cfg?.layers?.length&&!pic?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'')+'</div>';
+  // 지도 버튼 줄은 옆으로 넘기는 한 줄입니다. 보던 위치를 유지하고, 고른 지도가 가려지면 보이게 옮깁니다.
+  const mp=$('mapbar').querySelector('.maps'),ab=mp.querySelector('.on');mp.scrollLeft=keepX;
+  if(ab&&(ab.offsetLeft<mp.scrollLeft||ab.offsetLeft+ab.offsetWidth>mp.scrollLeft+mp.clientWidth))mp.scrollLeft=ab.offsetLeft-(mp.clientWidth-ab.offsetWidth)/2;
   renderNeed();
 }
 
@@ -1200,6 +1214,25 @@ $('clr').addEventListener('click',()=>{
   refresh(false);
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+// 키보드: 탭은 좌우 화살표, 퀘스트 목록은 위아래 화살표, 목표 카드는 Enter나 Space
+$('tabs').addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const bs=[...$('tabs').querySelectorAll('[data-tab]')],i=bs.findIndex(b=>b.dataset.tab===tab),nx=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];
+  e.preventDefault();setTab(nx.dataset.tab);nx.focus();
+});
+['pDetail','items','figs','col'].forEach(k=>$(k).setAttribute('role','tabpanel'));
+$('list').addEventListener('keydown',e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'||!e.target.classList.contains('b'))return;
+  const li=e.target.closest('li'),to=e.key==='ArrowDown'?li.nextElementSibling:li.previousElementSibling;
+  if(to){e.preventDefault();to.querySelector('.b').focus()}
+});
+$('detail').addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('li.has')){e.preventDefault();focusObj(e.target.dataset.o)}
+});
+$('mapbar').addEventListener('wheel',e=>{
+  const m=e.target.closest('.maps');
+  if(m&&e.deltaY&&!e.shiftKey&&m.scrollWidth>m.clientWidth){m.scrollLeft+=e.deltaY;e.preventDefault()}
+},{passive:false});
 $('cQ').addEventListener('input',renderCol);
 $('cHide').checked=store.get('pve.colHide',false);
 $('cHide').addEventListener('change',()=>{store.set('pve.colHide',$('cHide').checked);renderCol()});
