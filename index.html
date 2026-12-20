@@ -26,7 +26,7 @@ header h1 b{color:var(--acc)}
 header .face{width:34px;height:34px;margin:-2px 0;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--acc);flex:none}
 .tag{font-size:12px;padding:2px 8px;border:1px solid var(--acc);color:var(--acc);border-radius:3px}
 #status{margin-left:auto;font-size:13px;color:var(--mute)}
-#reload,.tg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
+#reload,#cred,.tg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
 .tg[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 header{flex:none}
 .app{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
@@ -38,7 +38,7 @@ header{flex:none}
   .tg,.tag,#status{display:none}
   header{padding:8px 12px}
   header h1{font-size:22px}
-  #reload{margin-left:auto}
+  #cred{margin-left:auto}
   .app{grid-template-columns:minmax(0,1fr)}
   .app>aside,.app>.mapcol,.app>.side,.app.hideL>aside,.app.hideR>.side{display:none}
   .app[data-pane=list]>aside{display:flex;width:auto;border-right:0}
@@ -187,6 +187,13 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .mapbar button i{font-style:normal;font-size:11px;margin-left:4px;padding:0 5px;border-radius:8px;background:var(--hot);color:#fff}
 .mapbar select{margin-left:auto;padding:5px 8px;background:#121309;border:1px solid var(--line);border-radius:4px;font-size:13px}
 #map{position:absolute;inset:0;background:#0d0e09}
+#credits{max-width:min(560px,92vw);max-height:86vh;padding:18px 20px;border:1px solid var(--acc);border-radius:8px;background:var(--panel);color:var(--ink)}
+#credits::backdrop{background:#000b}
+#credits h2{font-size:24px;color:var(--acc);margin-bottom:8px}
+#credits h3{font-size:16px;color:var(--acc);margin:12px 0 4px;letter-spacing:.03em}
+#credits p,#credits ul{margin:0;font-size:13px}
+#credits ul{padding-left:18px}
+#credits .close{margin-top:14px}
 #mapnote{position:absolute;z-index:1001;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#1f2118f2;font-size:12px;color:var(--mute)}
 .mapbar .ovs select{margin-left:0}
 .leaflet-container{background:#0d0e09;font:inherit}
@@ -223,7 +230,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
   <button id="tL" class="tg" type="button" title="퀘스트 목록 보이기/숨기기">목록</button>
   <span id="status">데이터 불러오는 중…</span>
-  <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="reload" type="button">새로고침</button>
+  <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="cred" type="button">크레딧</button><button id="reload" type="button">새로고침</button>
 </header>
 <div class="app">
 <aside>
@@ -305,6 +312,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 </div>
 </div>
 <nav class="mnav" id="mnav"><button type="button" data-pane="list">목록</button><button type="button" data-pane="side">상세</button><button type="button" data-pane="map">지도</button></nav>
+<dialog id="credits" aria-label="크레딧"></dialog>
 <div id="lb" role="dialog" aria-label="사진 크게 보기"><img alt=""><p></p><button class="check" type="button">닫기</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -371,7 +379,7 @@ function cfgFrom(groups){
   const out={};
   for(const g of groups){
     const v=(g.maps||[]).find(m=>m.projection==='interactive');if(!v)continue;
-    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom','labels']),
+    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom','labels','author','authorLink']),
       layers:(v.layers||[]).map(l=>pick(l,['name','svgLayer','tilePath','extents'])),
       alts:(g.maps||[]).filter(m=>m.projection!=='interactive'&&m.key).map(m=>pick(m,['key','projection','author','authorLink']))};
   }
@@ -862,7 +870,7 @@ async function drawMap(){
   const b=bnds(cfg.bounds);
   lmap=L.map('map',{crs:project(cfg),minZoom:-2,maxZoom:(cfg.maxZoom??5)+1,zoomSnap:.25,attributionControl:true});
   mapSized=!!$('map').offsetWidth;
-  lmap.attributionControl.setPrefix('').addAttribution('지도: tarkov.dev · 데이터: json.tarkov.dev');
+  lmap.attributionControl.setPrefix('').addAttribution(`지도: ${cfg.author?esc(cfg.author)+' · ':''}tarkov.dev · 데이터: json.tarkov.dev`);
   lmap.fitBounds(b);
   // 지도가 화면에 작게 보일 때는 탈출구를 점으로, 작은 지명은 숨겨서 겹치지 않게 합니다.
   const far=()=>{const m=lmap,a=m.latLngToContainerPoint(b.getSouthWest()),c=m.latLngToContainerPoint(b.getNorthEast());$('map').classList.toggle('zfar',Math.max(Math.abs(c.x-a.x),Math.abs(c.y-a.y))<1100)};
@@ -1117,6 +1125,28 @@ $('tL').addEventListener('click',()=>{const h=!app.classList.contains('hideL');s
 $('tR').addEventListener('click',()=>{const h=!app.classList.contains('hideR');setSide('hideR',h);store.set('pve.hideR',h)});
 $('mnav').addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)setPane(b.dataset.pane)});
 addEventListener('resize',()=>setTimeout(fitMap,0));
+// ---------- 크레딧 ----------
+function showCredits(){
+  // 지도 제작자는 지금 쓰는 지도 설정에서 모읍니다.
+  const who=new Map();
+  const add=(a,link,what)=>{if(!a)return;const w=who.get(a)||{link,what:new Set()};w.link||=link;w.what.add(what);who.set(a,w)};
+  Object.values(MAPCFG).forEach(c=>{add(c.author,c.authorLink,'약도·위성 지도');(c.alts||[]).forEach(x=>add(x.author,x.authorLink,x.projection+' 그림 지도'))});
+  const ext=(u,s)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`;
+  $('credits').innerHTML=`<h2>크레딧</h2>
+  <p>이 사이트는 팬이 만든 비공식 도구이며 Battlestate Games와 관련이 없습니다. Escape from Tarkov의 이름과 게임 자료의 권리는 Battlestate Games에 있습니다.</p>
+  <h3>데이터</h3><ul>
+    <li>퀘스트, 아이템, 탈출구, 지도 설정과 지도 타일: ${ext('https://tarkov.dev','tarkov.dev')} (${ext('https://github.com/the-hideout','the-hideout')})</li>
+    <li>위치 사진, 피규어 스폰 위치: ${ext('https://escapefromtarkov.fandom.com','Escape from Tarkov Wiki')} (CC BY-NC-SA)</li>
+  </ul>
+  <h3>지도 제작</h3><ul>${[...who].map(([a,w])=>`<li>${w.link?ext(w.link,a):esc(a)} · ${esc([...w.what].join(', '))}</li>`).join('')||'<li>tarkov.dev</li>'}</ul>
+  <p>그림 지도는 각 제작자의 작품이며 tarkov.dev가 제공하는 이미지를 그대로 불러옵니다.</p>
+  <h3>사용한 것</h3><ul><li>${ext('https://leafletjs.com','Leaflet')} (지도 표시)</li></ul>
+  <h3>만든 사람</h3><ul><li>${ext('https://github.com/DR-747','DR-747')}, ${ext('https://github.com/ndr32','ndr32')} · ${ext('https://github.com/DR-747/pvetarkov','GitHub 저장소')}</li></ul>
+  <button class="check close" type="button">닫기</button>`;
+  $('credits').showModal();
+}
+$('cred').addEventListener('click',showCredits);
+$('credits').addEventListener('click',e=>{if(e.target===$('credits')||e.target.closest('.close'))$('credits').close()});
 $('reload').addEventListener('click',()=>load(true).catch(err));
 function err(e){console.error(e);
   $('status').textContent='불러오기 실패: '+e.message;
