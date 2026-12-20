@@ -235,6 +235,26 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .photos img{width:100%;height:110px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block;background:#0d0e09}
 .photos figcaption{font-size:11px;color:var(--mute);line-height:1.35;margin-top:3px}
 .photos p{font-size:12px;color:var(--mute);margin:0}
+#col{flex:1;min-height:0;overflow:auto;padding:14px 20px}
+.colhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.colhd h3{font-size:22px;color:var(--acc)}
+.colhd .lnk{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font-size:13px}
+.bar{height:10px;border-radius:5px;background:#2b2e22;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok)}
+#cSum{font-size:12px;color:var(--mute);margin-bottom:10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.ci{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#1e2017;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.ci:hover{border-color:var(--acc)}
+.ci input{width:18px;height:18px;accent-color:var(--ok);flex:none;cursor:pointer}
+.ci img{width:40px;height:40px;object-fit:contain;flex:none;background:#0d0e09;border-radius:3px}
+.ci .nm{flex:1;font-size:13px;line-height:1.3}
+.ci .nm em{display:block;font-style:normal;color:var(--mute);font-size:11px}
+.ci .nm a{color:inherit;text-decoration:none}
+.ci .nm a:hover{color:var(--acc);text-decoration:underline}
+.ci .fir{font-size:10px;padding:0 5px;border:1px solid var(--hot);color:var(--hot);border-radius:3px;flex:none}
+.ci.got{border-color:var(--ok);opacity:.55}
+.ci.got .nm{text-decoration:line-through}
+.colnote{font-size:12px;color:var(--mute);margin-top:12px}
 #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:2000;padding:20px}
 #lb.on{display:flex}
 #lb img{max-width:92vw;max-height:80vh;border-radius:6px}
@@ -296,6 +316,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
     <button type="button" data-tab="detail">퀘스트 상세</button>
     <button type="button" data-tab="items">필요 아이템</button>
     <button type="button" data-tab="figs">피규어 <span class="beta">BETA</span></button>
+    <button type="button" data-tab="col">수집가</button>
   </nav>
   <div id="pDetail">
   <section id="detail"><div class="empty">퀘스트 목록에서 퀘스트를 고르세요. 체크박스를 켜면 목표 위치가 지도에 표시되고, ✓ 버튼으로 완료 표시를 합니다.</div></section>
@@ -327,6 +348,15 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
     <div class="chips" id="gMaps"></div>
     <div id="gBody"></div>
   </section>
+  <section id="col" hidden>
+    <div class="ibar">
+      <input id="cQ" type="search" placeholder="아이템 검색 (한글 / English)" autocomplete="off">
+      <label><input id="cHide" type="checkbox"> 확보한 것 숨기기</label>
+      <button id="cCopy" class="check" type="button">남은 목록 복사</button>
+      <button id="cReset" class="check" type="button">체크 초기화</button>
+    </div>
+    <div id="cBody"><div class="empty">데이터 불러오는 중…</div></div>
+  </section>
 </div>
 </div>
 <nav class="mnav" id="mnav"><button type="button" data-pane="list">목록</button><button type="button" data-pane="side">상세</button><button type="button" data-pane="map">지도</button></nav>
@@ -356,6 +386,7 @@ const MAPIDS={'55f2d3fd4bdc2d5f408b4567':'factory','56f40101d2720b2a4d8b45d6':'c
 const mkey=id=>{const n=MAPIDS[id];return n?(ALIAS[n]||n):null};
 
 let tasks=[],byId={},maps={};
+const colGot=new Set(store.get('pve.col',[]));let colTask=null,colResetArm=0;
 const checked=new Set(store.get('pve.checked',[])),done=new Set(store.get('pve.done',[])),have=new Set(store.get('pve.have',[]));
 let colors=store.get('pve.colors',{}),active=store.get('pve.active',null),tab=store.get('pve.tab','detail');
 let curMap=store.get('pve.map',null),curFloor=-1,lmap=null,markerLayer=null,svgEl=null,tileOver=null,markersByObj={},marks=[],drawTok=0;
@@ -476,6 +507,7 @@ async function load(force){
     return t;
   }).sort((a,b)=>a.trader.name.localeCompare(b.trader.name)||(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
   byId={};tasks.forEach(t=>byId[t.id]=t);
+  colTask=tasks.find(t=>t.normalizedName==='collector')||null;
   [...checked].forEach(id=>byId[id]||checked.delete(id));
   [...done].forEach(id=>byId[id]||done.delete(id));
   checked.forEach(id=>{if(colors[id]==null)setColor(id)});
@@ -522,7 +554,7 @@ function renderList(){
 function refresh(rebuildMap){
   renderList();renderDetail();renderMapBar();
   if(rebuildMap)drawMap();else drawMarkers();
-  renderItems();renderFigs();
+  renderItems();renderFigs();renderCol();
 }
 
 function toggle(id){
@@ -549,11 +581,11 @@ function toggleDone(id){
 }
 
 function setTab(t){
-  tab=t==='items'||t==='figs'?t:'detail';store.set('pve.tab',tab);
-  ['items','figs'].forEach(k=>$(k).hidden=tab!==k);$('pDetail').hidden=tab!=='detail';
+  tab=['items','figs','col'].includes(t)?t:'detail';store.set('pve.tab',tab);
+  ['items','figs','col'].forEach(k=>$(k).hidden=tab!==k);$('pDetail').hidden=tab!=='detail';
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   if(tab==='figs')figErr=false;
-  renderItems();renderFigs();
+  renderItems();renderFigs();renderCol();
 }
 
 function select(id,refresh=true){
@@ -669,6 +701,36 @@ function renderItems(){
   $('iSum').textContent=`퀘스트 ${n}개 기준 · 아이템 ${one.length}종 · 선택형 ${any.length}건 · 열쇠 ${ks.length}개 · 선택 목표와 퀘스트 전용 아이템은 뺐습니다`;
   $('ibody').innerHTML=(sec('아이템',one)+sec('여러 종류 중 아무거나',any)+sec('열쇠',ks))||
     `<div class="empty">${scope==='checked'?'지도에 표시한 퀘스트가 없어요. 왼쪽에서 퀘스트를 체크하거나 범위를 바꿔 보세요.':'여기에 해당하는 아이템이 없어요.'}</div>`;
+}
+
+// ---------- 수집가 ----------
+// 수집가(Collector) 퀘스트의 전달 목표마다 아이템 하나씩. 체크는 브라우저에 저장(pve.col).
+function colRows(){
+  if(!colTask)return [];
+  const seen=new Set();
+  return colTask.objectives.filter(o=>o.items?.length).map(o=>{const it=o.items[0];return {id:it.id,name:it.name,en:nameEn(it.id),fir:o.foundInRaid,count:o.count||1}})
+    .filter(r=>!seen.has(r.id)&&seen.add(r.id));
+}
+function renderCol(){
+  if(tab!=='col'||!tasks.length)return;
+  if(!colTask){$('cBody').innerHTML='<div class="empty">데이터에서 수집가 퀘스트를 찾지 못했어요.</div>';return}
+  const rows=colRows(),q=$('cQ').value.trim().toLowerCase(),hide=$('cHide').checked;
+  const got=rows.filter(r=>colGot.has(r.id)).length,pct=rows.length?Math.round(got/rows.length*100):0;
+  const list=rows.filter(r=>(!hide||!colGot.has(r.id))&&(!q||(r.name+' '+r.en).toLowerCase().includes(q)))
+    .sort((a,b)=>colGot.has(a.id)-colGot.has(b.id)||a.name.localeCompare(b.name));
+  const wiki=r=>'https://escapefromtarkov.fandom.com/wiki/'+encodeURIComponent(r.en.replace(/ /g,'_'));
+  const t=colTask,isDone=done.has(t.id);
+  $('cBody').innerHTML=`<div class="colhd"><h3>${esc(t.name)}</h3><span class="tag">${esc(t.trader.name)}</span>${t.kappaRequired?'<span class="tag">카파 필요</span>':''}
+    <button type="button" class="lnk" id="cGo">퀘스트 상세 보기</button>${isDone?'<span class="tag" style="border-color:var(--ok);color:var(--ok)">완료 표시됨</span>':''}</div>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <div id="cSum">확보 ${got} / ${rows.length}개 (${pct}%) · 남은 ${rows.length-got}개${rows.every(r=>r.fir)?' · 모두 레이드에서 직접 찾은(FIR) 아이템이어야 합니다':''}</div>
+    ${list.length?`<div class="cgrid">${list.map(r=>{const g=colGot.has(r.id);return `<label class="ci${g?' got':''}" data-c="${esc(r.id)}">
+      <input type="checkbox" ${g?'checked':''} aria-label="${esc(r.name)} 확보함">
+      <img loading="lazy" src="${esc(ICON(r.id))}" alt="">
+      <span class="nm"><a href="${esc(wiki(r))}" target="_blank" rel="noopener" title="위키에서 보기">${esc(r.name)}</a><em>${esc(r.en)}</em></span>
+      ${r.fir?'<span class="fir" title="레이드에서 직접 찾은 것만">FIR</span>':''}${r.count>1?`<b>×${r.count}</b>`:''}</label>`}).join('')}</div>`
+      :`<div class="empty">${hide&&!q?'전부 확보했어요! 펜스에게 가져가세요.':'검색에 맞는 아이템이 없어요.'}</div>`}
+    <p class="colnote">체크 상태는 이 브라우저에만 저장돼요. 아이템 이름을 누르면 위키가 열립니다.</p>`;
 }
 
 // ---------- 피규어 ----------
@@ -1029,6 +1091,20 @@ $('clr').addEventListener('click',()=>{
   refresh(false);
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('cQ').addEventListener('input',renderCol);
+$('cHide').checked=store.get('pve.colHide',false);
+$('cHide').addEventListener('change',()=>{store.set('pve.colHide',$('cHide').checked);renderCol()});
+$('cBody').addEventListener('change',e=>{const l=e.target.closest('[data-c]');if(!l)return;const id=l.dataset.c;
+  e.target.checked?colGot.add(id):colGot.delete(id);store.set('pve.col',[...colGot]);renderCol()});
+$('cBody').addEventListener('click',e=>{if(e.target.closest('#cGo')&&colTask)select(colTask.id)});
+$('cCopy').addEventListener('click',async()=>{
+  const left=colRows().filter(r=>!colGot.has(r.id)).map(r=>`- ${r.name} (${r.en})`);
+  const txt=left.length?`수집가 남은 아이템 ${left.length}개\n`+left.join('\n'):'수집가 아이템 전부 확보!';
+  try{await navigator.clipboard.writeText(txt);$('cCopy').textContent='복사했어요'}catch{$('cCopy').textContent='복사 실패'}
+  setTimeout(()=>$('cCopy').textContent='남은 목록 복사',1500)});
+$('cReset').addEventListener('click',()=>{
+  if(Date.now()-colResetArm>3000){colResetArm=Date.now();$('cReset').textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(colResetArm)$('cReset').textContent='체크 초기화'},3000);return}
+  colGot.clear();store.set('pve.col',[]);colResetArm=0;$('cReset').textContent='체크 초기화';renderCol()});
 $('detail').addEventListener('click',e=>{
   if(e.target.closest('#chk'))return toggle(active);
   if(e.target.closest('#dnb'))return toggleDone(active);
