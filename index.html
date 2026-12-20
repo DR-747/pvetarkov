@@ -765,7 +765,7 @@ function drawLabels(){
   cfg.labels.forEach(l=>{
     if(!l.text||!l.position)return;
     L.marker([l.position[1],l.position[0]],{interactive:false,keyboard:false,zIndexOffset:-400,icon:L.divIcon({className:'lblIcon',iconSize:[0,0],
-      html:`<span class="${(l.size||100)<80?'sm':''}" style="font-size:${Math.round(13*(l.size||100)/100)}px${l.rotation?`;transform:translate(-50%,-50%) rotate(${+l.rotation}deg)`:''}">${esc(l.text)}</span>`})}).addTo(lblLayer);
+      html:`<span class="${(l.size||100)<100?'sm':''}" style="font-size:${Math.round(13*(l.size||100)/100)}px${l.rotation?`;transform:translate(-50%,-50%) rotate(${+l.rotation}deg)`:''}">${esc(l.text)}</span>`})}).addTo(lblLayer);
   });
 }
 function drawCont(){
