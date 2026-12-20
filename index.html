@@ -254,6 +254,8 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .ci .fir{font-size:10px;padding:0 5px;border:1px solid var(--hot);color:var(--hot);border-radius:3px;flex:none}
 .ci.got{border-color:var(--ok);opacity:.55}
 .ci.got .nm{text-decoration:line-through}
+.wikinote{margin:8px 0;padding:8px 10px;border:1px dashed var(--acc);border-radius:6px;font-size:13px;color:var(--mute)}
+.wtag{font-size:10px;padding:0 5px;margin-left:4px;border:1px dashed var(--acc);color:var(--acc);border-radius:3px;vertical-align:1px}
 .colnote{font-size:12px;color:var(--mute);margin-top:12px}
 #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:2000;padding:20px}
 #lb.on{display:flex}
@@ -372,7 +374,7 @@ const MAPS_URL='https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/sr
 let MAPCFG={"streets-of-tarkov":{"transform":[0.38,0,0.38,0],"coordinateRotation":180,"bounds":[[323,-295],[-280,532]],"svgPath":"https://assets.tarkov.dev/maps/svg/StreetsOfTarkov.svg","svgLayer":"Ground_Level","minZoom":1,"maxZoom":5,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","extents":[{"height":[10,15]},{"height":[5,10],"bounds":[[[-190,222],[-162,237.5]]]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","extents":[{"height":[15,20]}]},{"name":"4th Floor","svgLayer":"Fourth_Floor","extents":[{"height":[20,25]}]},{"name":"5th Floor","svgLayer":"Fifth_Floor","extents":[{"height":[25,10000]}]},{"name":"Underground","svgLayer":"Underground_Level","extents":[{"height":[-10000,-6]},{"height":[-10000,0],"bounds":[[[-13,-16],[28,33]]]},{"height":[-10000,2],"bounds":[[[151,344],[275,418]]]}]}]},"ground-zero":{"transform":[0.524,167.3,0.524,65.1],"coordinateRotation":180,"bounds":[[249,-124],[-99,364]],"svgPath":"https://assets.tarkov.dev/maps/svg/GroundZero.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/groundzero/main_summer/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/groundzero/2nd/{z}/{x}/{y}.png","extents":[{"height":[28,32.3]},{"height":[26,31],"bounds":[[[98,216],[91,228]]]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/groundzero/3rd/{z}/{x}/{y}.png","extents":[{"height":[32.3,1000]}]},{"name":"Garage","svgLayer":"Underground_Level","tilePath":"https://assets.tarkov.dev/maps/groundzero/garage/{z}/{x}/{y}.png","extents":[{"height":[-1000,21],"bounds":[[[117,-100],[43,190]],[[143,49],[117,80]]]}]}]},"customs":{"transform":[0.239,168.65,0.239,136.35],"coordinateRotation":180,"bounds":[[698,-307],[-372,237]],"svgPath":"https://assets.tarkov.dev/maps/svg/Customs.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/2nd/{z}/{x}/{y}.png","extents":[{"height":[2.7,6.5],"bounds":[[[243,190],[165,125]],[[116,-83],[72,-170]],[[356,-30],[341,-84]],[[334,-52],[321,-59]],[[589,10],[577,-1]],[[580,-104],[532,-134]],[[625,-120],[599,-139]]]},{"height":[5.7,1000],"bounds":[[[580,-104],[532,-134]],[[-199,-90],[-223,-131]],[[239,3],[169,-160]],[[336,-56],[316,-95]],[[584,-46],[556,-92]],[[93,0],[65,-22]]]},{"height":[14,15],"bounds":[[[497,-44],[450,-90]]]},{"height":[3.9,7.6],"bounds":[[[73,57],[22,-38]]]},{"height":[4.4,6.5],"bounds":[[[119,-57],[100,-42]]]},{"height":[4.6,7.9],"bounds":[[[279,-79],[246,-1.4]]]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/3rd/{z}/{x}/{y}.png","extents":[{"height":[5.7,1000],"bounds":[[[243,190],[165,125]]]},{"height":[7.7,11.3],"bounds":[[[73,-73],[22,-38]]]},{"height":[6.7,11.6],"bounds":[[[126,-64],[88,-35]]]},{"height":[8.0,11.1],"bounds":[[[279,-79],[246,-1.4]]]}]},{"name":"4th Floor","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/4th/{z}/{x}/{y}.png","extents":[{"height":[11.2,54.7],"bounds":[[[279,-79],[246,-1.4]]]}]},{"name":"Underground","svgLayer":"Underground_Level","tilePath":"https://assets.tarkov.dev/maps/customs_0.16/underground/{z}/{x}/{y}.png","extents":[{"height":[-1000,0.5],"bounds":[[[635,-137],[620,-125]],[[473,-122],[458,-110]],[[314,-173],[308,-184]],[[349,-88],[323,-32]],[[219,-158],[193,-137]],[[122,-61],[88,-40]]]}]}]},"factory":{"transform":[1.629,119.9,1.629,139.3],"coordinateRotation":90,"bounds":[[77,-64.5],[-65.5,67.4]],"svgPath":"https://assets.tarkov.dev/maps/svg/Factory.svg","svgLayer":"Ground_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/2nd/{z}/{x}/{y}.png","extents":[{"height":[3,6]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","tilePath":"https://assets.tarkov.dev/maps/factory/3rd/{z}/{x}/{y}.png","extents":[{"height":[6,10000]}]},{"name":"Tunnels","svgLayer":"Basement","tilePath":"https://assets.tarkov.dev/maps/factory/tunnels/{z}/{x}/{y}.png","extents":[{"height":[-10000,-1]}]}]},"icebreaker":{"transform":[2.0,125.0,3.5,91.0],"coordinateRotation":180,"bounds":[[77,-64.5],[-65.5,67.4]],"tilePath":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":5,"layers":[{"name":"Infirmary","tilePath":"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png","extents":[{"height":[18.92,19.56]}]},{"name":"Helipad","tilePath":"https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png","extents":[{"height":[19.57,22.1]}]},{"name":"Gym/Canteen","tilePath":"https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png","extents":[{"height":[22.2,25.2]}]},{"name":"Accommodation (lower)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png","extents":[{"height":[25.3,28.2]}]},{"name":"Accommodation (mid)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png","extents":[{"height":[28.3,31.3]}]},{"name":"Accommodation (upper)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png","extents":[{"height":[31.4,34.4]}]},{"name":"Officers' Deck","tilePath":"https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png","extents":[{"height":[34.5,37.5]}]},{"name":"Stairs (blocked)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png","extents":[{"height":[37.6,40.6]}]},{"name":"Bridge","tilePath":"https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png","extents":[{"height":[40.7,43.7]}]},{"name":"Bridge Roof","tilePath":"https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png","extents":[{"height":[43.8,10000]}]},{"name":"Control Room","tilePath":"https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png","extents":[{"height":[-10000,3.5]}]},{"name":"Engine Room","tilePath":"https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png","extents":[{"height":[3.6,5.6]}]},{"name":"Engine Room (upper)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png","extents":[{"height":[5.7,8.7]}]},{"name":"Fuel Pumps (lower)","tilePath":"https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png","extents":[{"height":[8.8,11.8]}]},{"name":"Fuel Pumps","tilePath":"https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png","extents":[{"height":[11.9,14.9]}]},{"name":"Storage/Security","tilePath":"https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png","extents":[{"height":[15,18.93]}]}]},"interchange":{"transform":[0.265,150.6,0.265,134.6],"coordinateRotation":180,"bounds":[[598,-442],[-433,426]],"svgPath":"https://assets.tarkov.dev/maps/svg/Interchange.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/interchange/main/{z}/{x}/{y}.png","tileSize":256,"minZoom":1,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"First_Floor","extents":[{"height":[25,34],"bounds":[[[120,218],[-222,-327]]]}]},{"name":"3rd Floor","svgLayer":"Second_Floor","extents":[{"height":[34,1000],"bounds":[[[120,218],[-222,-327]]]}]}]},"the-lab":{"transform":[0.575,281.2,0.575,193.7],"coordinateRotation":270,"bounds":[[-80,-477],[-287,-193]],"tilePath":"https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png","tileSize":175,"minZoom":2,"maxZoom":6,"layers":[{"name":"Second Level","tilePath":"https://assets.tarkov.dev/maps/labs_v4/2nd/{z}/{x}/{y}.png","extents":[{"height":[3,10000],"bounds":[[[-101,-422],[-271,-270]]]}]},{"name":"Technical","tilePath":"https://assets.tarkov.dev/maps/labs_v4/technical/{z}/{x}/{y}.png","extents":[{"height":[-10000,-0.9]}]}]},"the-labyrinth":{"transform":[2.115,85.5,2.115,128.0],"coordinateRotation":270,"bounds":[[-52,-37],[53,76]],"tilePath":"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png","minZoom":1,"maxZoom":6,"layers":[]},"lighthouse":{"transform":[0.2,0,0.2,0],"coordinateRotation":180,"bounds":[[515,-998],[-545,725]],"svgPath":"https://assets.tarkov.dev/maps/svg/Lighthouse.svg","svgLayer":"Ground_Level","minZoom":1,"maxZoom":6,"layers":[]},"reserve":{"transform":[0.395,122.0,0.395,137.65],"coordinateRotation":180,"bounds":[[289,-293],[-303,244]],"svgPath":"https://assets.tarkov.dev/maps/svg/Reserve.svg","svgLayer":"Ground_Level","svgBounds":[[289,-274],[-303,272]],"tilePath":"https://assets.tarkov.dev/maps/reserve/main/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/2nd/{z}/{x}/{y}.png","extents":[{"height":[22.1,25.7],"bounds":[[[1,164],[-17,199]]]},{"height":[-3.5,-0.64],"bounds":[[[-77,26],[-177,106]],[[62,59],[51,108]]]},{"height":[-3.5,-0.64],"bounds":[[[-104,-37],[-177,5]]]},{"height":[-3.9,-0.6],"bounds":[[[-47,-47],[-85,-18]]]},{"height":[-4.3,-2.2],"bounds":[[[-19.91,-13],[-78,39]]]},{"height":[-3.8,-1.1],"bounds":[[[99,-50],[-2,7]]]},{"height":[-1.9,11.3],"bounds":[[[191,-175],[137,-120]]]},{"height":[1,8],"bounds":[[[-109,-156],[-119,-147]],[[289,-92],[299,-82]],[[3,-210],[-7,-200]],[[195,-260],[185,-250]],[[276,17],[266,27]]]},{"height":[-4.1,-1.2],"bounds":[[[-128,-139],[-146,-120]]]}]},{"name":"3rd Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/3rd/{z}/{x}/{y}.png","extents":[{"height":[25.7,29.3],"bounds":[[[1,164],[-17,199]]]},{"height":[-0.64,2.23],"bounds":[[[-77,26],[-177,106]]]},{"height":[-0.64,2.23],"bounds":[[[-104,-37],[-177,5]]]},{"height":[-0.6,10],"bounds":[[[-47,-47],[-85,-18]]]},{"height":[-2.2,2.14],"bounds":[[[-19.91,-13],[-78,39]]]},{"height":[-1.1,1.6],"bounds":[[[99,-50],[-2,7]]]}]},{"name":"4th Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/4th/{z}/{x}/{y}.png","extents":[{"height":[29.3,36],"bounds":[[[1,164],[-17,199]]]},{"height":[2.23,5],"bounds":[[[-77,26],[-177,106]]]},{"height":[2.15,6.6],"bounds":[[[-19.91,-13],[-78,39]]]},{"height":[1.6,4.7],"bounds":[[[99,-50],[-2,7]]]}]},{"name":"5th Floor","tilePath":"https://assets.tarkov.dev/maps/reserve/5th/{z}/{x}/{y}.png","extents":[{"height":[5,9.5],"bounds":[[[-77,26],[-177,106]]]}]},{"name":"Bunkers","svgLayer":"Bunkers","tilePath":"https://assets.tarkov.dev/maps/reserve/bunkers/{z}/{x}/{y}.png","extents":[{"height":[-10000,-7.27],"bounds":[[[128,-208],[18,-33]],[[-46,-42],[-176,127]]]},{"height":[-10000,-12],"bounds":[[[-40,124],[-124,189]]]},{"height":[-10000,18],"bounds":[[[23,173],[-65,189]]]},{"height":[-7.27,-3.2],"bounds":[[[74,-196],[19,-149]]]},{"height":[-11,-4.6],"bounds":[[[-246,-79],[-274,-53]],[[238,-26],[126,45]]]}]}]},"shoreline":{"transform":[0.16,83.2,0.16,111.1],"coordinateRotation":180,"bounds":[[504,-415],[-1056,618]],"svgPath":"https://assets.tarkov.dev/maps/svg/Shoreline.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/shoreline/main_summer/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[{"name":"2nd Floor","svgLayer":"Second_Floor","extents":[{"height":[-1,2]}]},{"name":"3rd Floor","svgLayer":"Third_Floor","extents":[{"height":[2,1000]}]},{"name":"Underground","svgLayer":"Underground_Level","extents":[{"height":[-1000,-5],"bounds":[[[-137,-68],[-237,-104]],[[-234,-134],[-268,-163]]]}]}]},"terminal":{"transform":[0.2,0,0.2,0],"coordinateRotation":180,"bounds":[[463,-580],[-433,475]],"svgPath":"https://assets.tarkov.dev/maps/svg/Terminal.svg","svgLayer":"Ground_Level","minZoom":2,"maxZoom":6,"layers":[]},"woods":{"transform":[0.1855,112.95,0.1855,167.85],"coordinateRotation":180,"bounds":[[646,-914],[-761,442]],"svgPath":"https://assets.tarkov.dev/maps/svg/Woods.svg","svgLayer":"Ground_Level","tilePath":"https://assets.tarkov.dev/maps/woods/main_0.16/{z}/{x}/{y}.png","minZoom":2,"maxZoom":6,"layers":[]}};
 const ALIAS={'ground-zero-21':'ground-zero','ground-zero-tutorial':'ground-zero','night-factory':'factory','the-lab-dark':'the-lab'};
 const COLORS=['#e2683c','#5fb3d9','#8fb36b','#d9c27a','#c776d1','#ef4f6b','#4fd1b0','#f0a640','#8e8cf0','#e8e8e8'];
-const TYPE={visit:'방문',mark:'마킹',plantItem:'아이템 설치',plantQuestItem:'퀘스트 아이템 설치',giveItem:'아이템 전달',findItem:'아이템 찾기',findQuestItem:'퀘스트 아이템 획득',giveQuestItem:'퀘스트 아이템 전달',shoot:'처치',extract:'탈출',useItem:'아이템 사용',buildWeapon:'총기 조립',experience:'경험',skill:'스킬',traderLevel:'상인 레벨',traderStanding:'상인 평판',taskStatus:'퀘스트 상태',sellItem:'판매',playerLevel:'플레이어 레벨',globalVariable:'조건',dialogue:'대화'};
+const TYPE={visit:'방문',mark:'마킹',plantItem:'아이템 설치',plantQuestItem:'퀘스트 아이템 설치',giveItem:'아이템 전달',findItem:'아이템 찾기',findQuestItem:'퀘스트 아이템 획득',giveQuestItem:'퀘스트 아이템 전달',shoot:'처치',extract:'탈출',useItem:'아이템 사용',buildWeapon:'총기 조립',experience:'경험',skill:'스킬',traderLevel:'상인 레벨',traderStanding:'상인 평판',taskStatus:'퀘스트 상태',sellItem:'판매',playerLevel:'플레이어 레벨',globalVariable:'조건',dialogue:'대화',wiki:'위키 목표'};
 const STATUS={complete:'완료',active:'진행 중',failed:'실패'};
 const CMP={'>=':'이상','<=':'이하','<':'미만','>':'초과'};
 const FLOOR={'2nd Floor':'2층','3rd Floor':'3층','4th Floor':'4층','5th Floor':'5층','Underground':'지하','Garage':'주차장','Tunnels':'터널','Bunkers':'벙커','Second Level':'2층','Technical':'기술층'};
@@ -508,8 +510,8 @@ async function load(force){
   }).sort((a,b)=>a.trader.name.localeCompare(b.trader.name)||(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
   byId={};tasks.forEach(t=>byId[t.id]=t);
   colTask=tasks.find(t=>t.normalizedName==='collector')||null;
-  [...checked].forEach(id=>byId[id]||checked.delete(id));
-  [...done].forEach(id=>byId[id]||done.delete(id));
+  [...checked].forEach(id=>byId[id]||id.startsWith('wiki:')||checked.delete(id));
+  [...done].forEach(id=>byId[id]||id.startsWith('wiki:')||done.delete(id));
   checked.forEach(id=>{if(colors[id]==null)setColor(id)});
   const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;sel.value=v};
   const traders=[...new Set(tasks.map(t=>t.trader.name))];
@@ -522,6 +524,7 @@ async function load(force){
   setTab(tab);
   if(!curMap||!maps[curMap])curMap='customs';
   renderMapBar();drawMap();
+  loadWikiQuests();
 }
 
 const colorOf=id=>COLORS[(colors[id]??0)%COLORS.length];
@@ -547,7 +550,7 @@ function renderList(){
     <input type="checkbox" ${on?'checked':''} aria-label="지도에 표시">
     <div class="b"><div class="n">${on?`<span class="dot" style="background:${colorOf(t.id)}"></span>`:''}${esc(t.name)}</div>
     ${t.en!==t.name?`<div class="e">${esc(t.en)}</div>`:''}
-    <div class="m">${esc(t.trader.name)} · Lv ${t.minPlayerLevel||1}${t.map?' · '+esc(t.map.name):''}${t.pts.length?' · 📍'+t.pts.length:''}</div></div>
+    <div class="m">${t.wiki?'<span class="wtag" style="margin:0 4px 0 0">위키</span>':''}${esc(t.trader.name)} · Lv ${t.minPlayerLevel||1}${t.map?' · '+esc(t.map.name):t.mapsTxt?' · '+esc(t.mapsTxt):''}${t.pts.length?' · 📍'+t.pts.length:''}</div></div>
     <button class="dn" type="button" title="완료 표시" aria-label="완료 표시" aria-pressed="${dn}">✓</button></li>`}).join('');
 }
 
@@ -634,18 +637,88 @@ function renderDetail(){
     <div class="t"><span>${esc(TYPE[o.type]||o.type)}</span>${o.optional?'<span class="optag">선택</span>':''}${itemsTxt(o).map(s=>`<span>${esc(s)}</span>`).join('')}${n?`<span class="pin">📍 ${n}곳</span>`:''}</div></li>`};
   const req=t.objectives.filter(o=>!o.optional),opt=t.objectives.filter(o=>o.optional);
   $('detail').innerHTML=`<h2>${esc(t.name)}</h2>${t.en!==t.name?`<div class="en">${esc(t.en)}</div>`:''}
-  <div class="meta"><span>${esc(t.trader.name)}${t.traderEn!==t.trader.name?' / '+esc(t.traderEn):''}</span><span>최소 레벨 ${t.minPlayerLevel||1}</span>${t.map?`<span>${esc(t.map.name)}</span>`:''}<span>경험치 ${(t.experience||0).toLocaleString()}</span>${t.kappaRequired?'<span class="k">카파 필요</span>':''}${t.lightkeeperRequired?'<span class="k">라이트키퍼 필요</span>':''}${t.factionName&&t.factionName!=='Any'?`<span>${esc(t.factionName)} 전용</span>`:''}</div>
-  <div class="btns"><button class="check ${on?'on':''}" id="chk" type="button">${on?'✓ 지도에 표시 중':'지도에 목표 표시'}</button>
+  <div class="meta"><span>${esc(t.trader.name)}${t.traderEn!==t.trader.name?' / '+esc(t.traderEn):''}</span><span>최소 레벨 ${t.minPlayerLevel||1}</span>${t.map?`<span>${esc(t.map.name)}</span>`:t.mapsTxt?`<span>${esc(t.mapsTxt)}</span>`:''}<span>경험치 ${(t.experience||0).toLocaleString()}</span>${t.kappaRequired?'<span class="k">카파 필요</span>':''}${t.lightkeeperRequired?'<span class="k">라이트키퍼 필요</span>':''}${t.factionName&&t.factionName!=='Any'?`<span>${esc(t.factionName)} 전용</span>`:''}</div>
+  ${t.wiki?`<div class="wikinote">tarkov.dev 데이터에 없는 퀘스트라 <b>위키에서 가져왔어요.</b> 목표는 영어로만 나오고, 지도 위치는 표시되지 않습니다.</div>`:''}
+  <div class="btns">${t.wiki?'':`<button class="check ${on?'on':''}" id="chk" type="button">${on?'✓ 지도에 표시 중':'지도에 목표 표시'}</button>`}
   <button class="check ok ${dn?'on':''}" id="dnb" type="button">${dn?'✓ 완료함':'완료로 표시'}</button></div>
   <div class="cols"><div><h3>${opt.length?'필수 목표 / Required':'목표 / Objectives'}</h3><ol class="obj">${req.map(objLi).join('')}</ol>
   ${opt.length?`<h3>선택 목표 / Optional <small>하지 않아도 퀘스트는 완료됩니다</small></h3><ol class="obj opt">${opt.map(objLi).join('')}</ol>`:''}</div>
   <div>${keys.length?`<h3>필요 열쇠</h3><ul class="plain">${keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
   ${t.taskRequirements.length?`<h3>선행 퀘스트</h3><ul class="plain">${t.taskRequirements.map(q=>`<li>${goLink(q.task)} (${q.status.map(s=>STATUS[s]||s).join('/')})${done.has(q.task.id)?' ✓':''}</li>`).join('')}</ul>`:''}
+  ${t.wikiReq?.length?`<h3>시작 조건 <small>위키</small></h3><ul class="plain">${t.wikiReq.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${t.traderRequirements.length?`<h3>상인 조건</h3><ul class="plain">${t.traderRequirements.map(q=>`<li>${esc(q.trader.name)} ${q.type==='level'?'LL':q.type==='reputation'?'평판':esc(q.type)} ${esc(q.value)} ${esc(CMP[q.cmp]||q.cmp)}</li>`).join('')}</ul>`:''}
   ${t.failConditions.length?`<h3>실패 조건</h3><ul class="plain">${t.failConditions.map(f=>`<li>${f.task?`${goLink(f.task)} ${f.status.map(s=>STATUS[s]||s).join('/')} 시 실패`:`${esc(TYPE[f.type]||f.type)} 조건을 어기면 실패 (위키 참고)`}</li>`).join('')}</ul>`:''}
   ${start?`<h3>시작할 때 받는 것</h3><ul class="plain">${start}</ul>`:''}
-  <h3>보상</h3><ul class="plain">${fin}</ul>
+  <h3>보상</h3><ul class="plain">${fin}${(t.wikiRewards||[]).map(x=>`<li>${esc(x)}</li>`).join('')}${t.wiki&&!t.wikiRewards.length?'<li>경험치 외 보상 없음</li>':''}</ul>
   ${t.wikiLink?`<h3>위키</h3><a href="${esc(t.wikiLink)}" target="_blank" rel="noopener">${esc(t.wikiLink.replace('https://',''))}</a>`:''}</div></div>`;
+}
+
+// ---------- 위키 전용 퀘스트 ----------
+// tarkov.dev 데이터에 없는 To the Light 퀘스트 라인을 위키 문서에서 읽어 목록에 더합니다.
+// 지도 좌표와 한국어 번역은 없습니다. id는 'wiki:'로 시작합니다.
+const WIKI_QUESTS=['To the Light - Trust but Verify','To the Light - False Call','To the Light - Someone Called?','To the Light - Clip Their Wings','To the Light - Fallen Bird','To the Light - Dangerous Ambitions','To the Light - Bite the Dust','To the Light - A Time to Throw Stones','To the Light - A Time to Gather Stones','To the Light - The Other Side','To the Light - Getting Acquainted'];
+const wclean=s=>s.replace(/<font[^>]*>|<\/font>/gi,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'{2,}/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const wsec=(wt,n)=>(wt.match(new RegExp('==\\s*'+n+'\\s*==([\\s\\S]*?)(?=\\n==[^=]|$)'))||[])[1]||'';
+const wfield=(wt,k)=>(wt.match(new RegExp('\\|\\s*'+k+'\\s*=([^\\n]*)'))||[])[1]||'';
+const wlinks=s=>[...s.matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim());
+let wikiLoaded=false;
+async function loadWikiQuests(){
+  if(wikiLoaded)return;
+  let pages={};
+  try{
+    const j=await (await fetch(WIKI+'action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles='+encodeURIComponent(WIKI_QUESTS.join('|')))).json();
+    (j.query?.pages||[]).forEach(p=>{if(p.revisions)pages[p.title]=p.revisions[0].slots.main.content});
+  }catch(e){console.warn('위키 퀘스트 불러오기 실패',e);return}
+  wikiLoaded=true;
+  const wid=t=>'wiki:'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const byEn={};tasks.forEach(t=>{if(!t.wiki)byEn[norm(t.en)]=t});
+  const traderOf=n=>tasks.find(t=>t.trader.en===n)?.trader||{id:n,name:n,en:n};
+  const ref=title=>WIKI_QUESTS.includes(title)?{id:wid(title),name:title}:byEn[norm(title)]?{id:byEn[norm(title)].id,name:byEn[norm(title)].name}:null;
+  const empty={items:[],traderStanding:[],offerUnlock:[],skills:[],crafts:[],custom:[],achievements:[],traderUnlock:[]};
+  const add=[];
+  WIKI_QUESTS.forEach(title=>{
+    const wt=pages[title];if(!wt)return;
+    const tr=traderOf(wclean(wfield(wt,'given by')));
+    const mks=wlinks(wfield(wt,'location')).map(n=>Object.keys(maps).find(k=>maps[k].en.toLowerCase()===n.toLowerCase())).filter(Boolean);
+    const mk=mks.length===1?mks[0]:null;
+    // 선행 퀘스트: previous 칸의 링크, "See requirements"면 Requirements 절의 퀘스트 링크
+    const reqSec=wsec(wt,'Requirements');
+    const reqs=[],seen=new Set(),wikiReq=[];
+    // Requirements 절에는 상인·지도 이름 링크도 있어서, 거기서는 To the Light 퀘스트만 선행으로 봅니다.
+    [...wlinks(wfield(wt,'previous')),...wlinks(reqSec).filter(l=>WIKI_QUESTS.includes(l))].forEach(l=>{const r=ref(l);if(r&&r.id!==wid(title)&&!seen.has(r.id)){seen.add(r.id);reqs.push({task:r,status:['complete']})}});
+    reqSec.split('\n').forEach(line=>{const m=line.match(/^\*+\s*(.*)$/);if(m){const x=wclean(m[1]);if(x)wikiReq.push(x)}});
+    const objectives=[];
+    wsec(wt,'Objectives').split('\n').forEach((line,i)=>{
+      const m=line.match(/^(\*+)\s*(.*)$/);if(!m)return;
+      const txt=wclean(m[2]);if(!txt)return;
+      const optional=/^\(?optional\)?/i.test(txt);
+      const d=txt.replace(/^\(?optional\)?\s*/i,'');
+      objectives.push({id:wid(title)+'-o'+i,type:'wiki',optional,description:d,en:d,count:1,foundInRaid:/in raid/i.test(m[2])&&/found/i.test(m[2]),
+        items:[],questItem:null,markerItem:null,useAny:[],targetNames:[],exitName:null,requiredKeys:[],maps:[],zones:[],possibleLocations:[]});
+    });
+    const rewards=[];let exp=0;
+    wsec(wt,'Rewards').split('\n').forEach(line=>{
+      const m=line.match(/^\*\s+(.*)$/);if(!m)return;   // 한 단계 목록만 (정보센터 보너스 같은 하위 줄은 뺌)
+      const x=wclean(m[1]);if(!x)return;
+      const e=x.match(/^\+?([\d,]+)\s*(EXP|Experience)/i);if(e){exp=+e[1].replace(/,/g,'');return}
+      rewards.push(x.replace(/\bRoubles\b/,'루블').replace(/\bDollars\b/,'달러').replace(/\bEuros\b/,'유로').replace(/\bLoyalty\b/,'평판'));
+    });
+    const t={id:wid(title),wiki:true,name:title,en:title,normalizedName:wid(title).slice(5),wikiLink:'https://escapefromtarkov.fandom.com/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),
+      minPlayerLevel:0,experience:exp,kappaRequired:false,lightkeeperRequired:false,factionName:'Any',
+      trader:tr,traderEn:tr.en,map:mk?{id:mk,name:maps[mk].name}:null,
+      taskRequirements:reqs,traderRequirements:[],failConditions:[],startRewards:empty,finishRewards:empty,
+      wikiReq,wikiRewards:rewards,objectives,pts:[]};
+    t.mapset=new Set(mks);if(mks.length>1)t.mapsTxt=mks.map(k=>maps[k].name).join(', ');
+    t.hay=(title+' to the light 등대 라이트키퍼 lightkeeper 위키').toLowerCase();
+    add.push(t);
+  });
+  if(!add.length)return;
+  tasks=tasks.filter(t=>!t.wiki).concat(add).sort((a,b)=>a.trader.name.localeCompare(b.trader.name)||(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
+  add.forEach(t=>byId[t.id]=t);
+  checked.forEach(id=>{if(colors[id]==null)setColor(id)});
+  renderList();
+  if(active&&byId[active]?.wiki){renderDetail();loadPhotos(byId[active])}
 }
 
 // ---------- 필요 아이템 ----------
