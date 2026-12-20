@@ -191,6 +191,13 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .leaflet-tooltip{background:#11120c;color:var(--ink);border:1px solid var(--acc);font-size:12px;max-width:260px;white-space:normal}
 .leaflet-overlay-pane svg .hidden-layer{display:none}
 .pinIcon div{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #0008}
+.mapbar .ovs{margin-left:auto;display:flex;gap:6px}
+.mapbar .ovs+select{margin-left:0}
+.mapbar button.ov{border-style:dashed;color:var(--mute)}
+.mapbar button.ov.on{background:none;border-style:solid;border-color:var(--acc);color:var(--acc)}
+.exIcon span,.lblIcon span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.5}
+.exIcon span{font-size:11px;font-weight:700;padding:0 5px;border:1px solid;border-radius:3px;background:#11120ce6}
+.lblIcon span{font-weight:500;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none}
 .pinIcon.item div{border-radius:3px;transform:rotate(45deg)}
 .photos{padding:12px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .photos h3,.photos p{grid-column:1/-1}
@@ -329,6 +336,10 @@ const FIG_CATS=[['pmc','PMC'],['scav','스캐브 / Scavs'],['trader','상인 / T
 const CONT={'dead-scav':['#e2683c','죽은 스캐브'],'plastic-suitcase':['#5fb3d9','여행 가방'],'duffle-bag':['#d9c27a','더플백']};
 const figHave=store.get('pve.fig',{}),contOn=new Set(store.get('pve.cont',[])),wikiImg={};
 let nameKo=id=>id,nameEn=id=>id,figCand=[],figs=null,figLoading=false,figErr=false,figMap='',figNeed={},contData=null,contLayer=null;
+// 지도 위에 덧그리는 것: ex 탈출구, lb 지명, sat 위성 지도
+const ovOn=new Set(store.get('pve.ov',['ex','lb']));
+const EXC={pmc:['#8fb36b','PMC'],scav:['#f0a640','Scav'],shared:['#5fb3d9','PMC·Scav 공용'],transit:['#c776d1','']};
+let trK=v=>v,exData=null,exLayer=null,lblLayer=null,mapDataP=null;
 document.querySelectorAll('#figs [data-c]').forEach(c=>c.checked=contOn.has(c.dataset.c));
 $('nScope').value=store.get('pve.nscope','map');$('need').open=store.get('pve.needOpen',innerWidth>900);
 
@@ -344,7 +355,7 @@ function cfgFrom(groups){
   const out={};
   for(const g of groups){
     const v=(g.maps||[]).find(m=>m.projection==='interactive');if(!v)continue;
-    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom']),
+    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom','labels']),
       layers:(v.layers||[]).map(l=>pick(l,['name','svgLayer','tilePath','extents']))};
   }
   return out;
@@ -368,6 +379,7 @@ async function load(force){
   await mapCfg;
   const ko={...ien,...ren,...men,...ten,...iko,...rko,...mko,...tko},en={...ien,...ren,...men,...ten};
   const K=v=>ko[v]??en[v]??v,E=v=>en[v]??v;
+  trK=K;
   const item=id=>({id,name:K(id+' Name')});
   nameKo=id=>K(id+' Name');nameEn=id=>E(id+' Name');
   figCand=Object.keys(ien).filter(k=>k.endsWith(' Name')&&/figurine$/i.test(ien[k])).map(k=>k.slice(0,-5));
@@ -716,11 +728,42 @@ function renderFigs(){
   loadWikiImgs($('gBody'));
 }
 // 피규어가 나오는 컨테이너 위치 (tarkov.dev 지도 데이터, 처음 켤 때만 받음)
-async function loadCont(){
-  const d=await getJSON('maps',false,()=>{}),type={};
-  Object.values(d.lootContainers).forEach(c=>type[c.id]=c.normalizedName);
-  contData={};
-  Object.values(d.maps).forEach(m=>{const k=mkey(m.id);if(!k||contData[k])return;contData[k]=(m.lootContainers||[]).map(l=>({n:type[l.lootContainer],p:l.position})).filter(c=>CONT[c.n]&&c.p)});
+// tarkov.dev 지도 데이터를 한 번만 받아 컨테이너와 탈출구를 뽑습니다.
+function loadCont(){
+  return mapDataP??=(async()=>{
+    const d=await getJSON('maps',false,()=>{}),type={},cd={},xd={};
+    Object.values(d.lootContainers).forEach(c=>type[c.id]=c.normalizedName);
+    Object.values(d.maps).forEach(m=>{
+      const k=mkey(m.id);if(!k||cd[k])return;
+      cd[k]=(m.lootContainers||[]).map(l=>({n:type[l.lootContainer],p:l.position})).filter(c=>CONT[c.n]&&c.p);
+      xd[k]=[...(m.extracts||[]).map(e=>({name:trK(e.name),f:e.faction||'',p:e.position,outline:e.outline})),
+        ...(m.transits||[]).map(e=>({name:trK(e.description),f:'transit',p:e.position,outline:e.outline}))].filter(x=>x.p);
+    });
+    contData=cd;exData=xd;
+  })().catch(e=>{mapDataP=null;throw e});
+}
+function drawEx(){
+  if(exLayer){exLayer.remove();exLayer=null}
+  if(!lmap||!ovOn.has('ex'))return;
+  if(!exData){loadCont().then(drawEx).catch(e=>{console.error(e);$('status').textContent='탈출구 위치를 못 불러왔어요'});return}
+  exLayer=L.layerGroup().addTo(lmap);
+  (exData[curMap]||[]).forEach(x=>{
+    const [col,who]=EXC[x.f]||['#a39f8b',''];
+    if(x.outline?.length>2)L.polygon(x.outline.map(v=>[v.z,v.x]),{color:col,weight:1,fillOpacity:.25,interactive:false}).addTo(exLayer);
+    L.marker(pos(x.p),{zIndexOffset:-200,icon:L.divIcon({className:'exIcon',html:`<span style="border-color:${col};color:${col}">${esc(x.name)}</span>`,iconSize:[0,0]})})
+      .bindTooltip(`${x.f==='transit'?'다른 지도로 이동':'탈출구'}${who?' · '+who:''}<br>높이 ${x.p.y.toFixed(1)}`).addTo(exLayer);
+  });
+}
+function drawLabels(){
+  if(lblLayer){lblLayer.remove();lblLayer=null}
+  const cfg=maps[curMap]?.cfg;
+  if(!lmap||!ovOn.has('lb')||!cfg?.labels?.length)return;
+  lblLayer=L.layerGroup().addTo(lmap);
+  cfg.labels.forEach(l=>{
+    if(!l.text||!l.position)return;
+    L.marker([l.position[1],l.position[0]],{interactive:false,keyboard:false,zIndexOffset:-400,icon:L.divIcon({className:'lblIcon',iconSize:[0,0],
+      html:`<span style="font-size:${Math.round(13*(l.size||100)/100)}px${l.rotation?`;transform:translate(-50%,-50%) rotate(${+l.rotation}deg)`:''}">${esc(l.text)}</span>`})}).addTo(lblLayer);
+  });
 }
 function drawCont(){
   if(contLayer){contLayer.remove();contLayer=null}
@@ -772,6 +815,7 @@ function renderMapBar(){
   checked.forEach(id=>byId[id]?.pts.forEach(p=>{cnt[p.map]=(cnt[p.map]||0)+1;if(cfg&&p.map===curMap){const i=layerOf(cfg,p.p);fl[i]=(fl[i]||0)+1}}));
   const n=i=>fl[i]?` (${fl[i]})`:'';
   $('mapbar').innerHTML=ms.filter((m,i,a)=>a.findIndex(x=>x.cfg===m.cfg&&x.name===m.name)===i).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name)).map(m=>`<button type="button" data-m="${esc(m.id)}" class="${m.id===curMap?'on':''}">${esc(m.name)}${cnt[m.id]?`<i>${cnt[m.id]}</i>`:''}</button>`).join('')+
+   `<span class="ovs"><button type="button" data-ov="ex" class="ov${ovOn.has('ex')?' on':''}" title="탈출구와 다른 지도로 가는 이동 지점">탈출구</button>${cfg?.labels?.length?`<button type="button" data-ov="lb" class="ov${ovOn.has('lb')?' on':''}" title="장소 이름">지명</button>`:''}${cfg?.svgPath&&cfg?.tilePath?`<button type="button" data-ov="sat" class="ov${ovOn.has('sat')?' on':''}" title="게임 화면을 위에서 본 지도">위성 지도</button>`:''}</span>`+
    (cfg?.layers?.length?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'');
   renderNeed();
 }
@@ -789,14 +833,14 @@ async function drawMap(){
   if(cfg.tilePath)L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds:b,maxNativeZoom:cfg.maxZoom,maxZoom:(cfg.maxZoom??5)+1}).addTo(lmap);
   svgEl=null;tileOver=null;
   let el=null;
-  if(cfg.svgPath){
+  if(cfg.svgPath&&!(ovOn.has('sat')&&cfg.tilePath)){
     el=document.createElementNS('http://www.w3.org/2000/svg','svg');
     L.svgOverlay(el,bnds(cfg.svgBounds)||b,{interactive:false}).addTo(lmap);
   }
   markerLayer=L.layerGroup().addTo(lmap);
   drawMarkers();
   setFloor(curFloor);
-  contLayer=null;drawCont();
+  contLayer=exLayer=lblLayer=null;drawCont();drawEx();drawLabels();
   if(!el)return;
   const file=cfg.svgPath.split('/').pop();
   let txt=null;
@@ -982,7 +1026,15 @@ $('ibody').addEventListener('change',e=>{
   renderNeed();
 });
 $('ibody').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
-$('mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===curMap)return;curMap=b.dataset.m;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap()});
+$('mapbar').addEventListener('click',e=>{
+  const v=e.target.closest('[data-ov]');
+  if(v){
+    const k=v.dataset.ov;ovOn.has(k)?ovOn.delete(k):ovOn.add(k);store.set('pve.ov',[...ovOn]);renderMapBar();
+    if(k==='ex')drawEx();else if(k==='lb')drawLabels();
+    else if(lmap){const c=lmap.getCenter(),z=lmap.getZoom();drawMap();lmap.setView(c,z,{animate:false})}
+    return;
+  }
+  const b=e.target.closest('[data-m]');if(!b||b.dataset.m===curMap)return;curMap=b.dataset.m;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap()});
 $('mapbar').addEventListener('change',e=>{if(e.target.id==='floor')setFloor(+e.target.value)});
 $('photos').addEventListener('click',e=>{const f=e.target.closest('figure');if(!f)return;const p=photoCache[active]?.[+f.dataset.i];if(!p)return;const lb=$('lb');lb.querySelector('img').src=p.full;lb.querySelector('img').referrerPolicy='no-referrer';lb.querySelector('p').textContent=p.cap;lb.classList.add('on')});
 $('lb').addEventListener('click',()=>$('lb').classList.remove('on'));
