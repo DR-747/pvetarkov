@@ -196,7 +196,10 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .mapbar button.ov{border-style:dashed;color:var(--mute)}
 .mapbar button.ov.on{background:none;border-style:solid;border-color:var(--acc);color:var(--acc)}
 .exIcon span,.lblIcon span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.5}
-.exIcon span{font-size:11px;font-weight:700;padding:0 5px;border:1px solid;border-radius:3px;background:#11120ce6}
+.exIcon span{font-size:11px;font-weight:700;padding:0 5px;border:1px solid var(--c);color:var(--c);border-radius:3px;background:#11120ce6}
+.zfar .exIcon span{font-size:0;padding:0;width:11px;height:11px;border-radius:50%;background:var(--c);border:1.5px solid #11120c}
+.zfar .lblIcon span{font-size:11px!important}
+.zfar .lblIcon span.sm{display:none}
 .lblIcon span{font-weight:500;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none}
 .pinIcon.item div{border-radius:3px;transform:rotate(45deg)}
 .photos{padding:12px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -750,8 +753,8 @@ function drawEx(){
   (exData[curMap]||[]).forEach(x=>{
     const [col,who]=EXC[x.f]||['#a39f8b',''];
     if(x.outline?.length>2)L.polygon(x.outline.map(v=>[v.z,v.x]),{color:col,weight:1,fillOpacity:.25,interactive:false}).addTo(exLayer);
-    L.marker(pos(x.p),{zIndexOffset:-200,icon:L.divIcon({className:'exIcon',html:`<span style="border-color:${col};color:${col}">${esc(x.name)}</span>`,iconSize:[0,0]})})
-      .bindTooltip(`${x.f==='transit'?'다른 지도로 이동':'탈출구'}${who?' · '+who:''}<br>높이 ${x.p.y.toFixed(1)}`).addTo(exLayer);
+    L.marker(pos(x.p),{zIndexOffset:-200,icon:L.divIcon({className:'exIcon',html:`<span style="--c:${col}">${esc(x.name)}</span>`,iconSize:[0,0]})})
+      .bindTooltip(`<b>${esc(x.name)}</b><br>${x.f==='transit'?'다른 지도로 이동':'탈출구'}${who?' · '+who:''} · 높이 ${x.p.y.toFixed(1)}`).addTo(exLayer);
   });
 }
 function drawLabels(){
@@ -762,7 +765,7 @@ function drawLabels(){
   cfg.labels.forEach(l=>{
     if(!l.text||!l.position)return;
     L.marker([l.position[1],l.position[0]],{interactive:false,keyboard:false,zIndexOffset:-400,icon:L.divIcon({className:'lblIcon',iconSize:[0,0],
-      html:`<span style="font-size:${Math.round(13*(l.size||100)/100)}px${l.rotation?`;transform:translate(-50%,-50%) rotate(${+l.rotation}deg)`:''}">${esc(l.text)}</span>`})}).addTo(lblLayer);
+      html:`<span class="${(l.size||100)<80?'sm':''}" style="font-size:${Math.round(13*(l.size||100)/100)}px${l.rotation?`;transform:translate(-50%,-50%) rotate(${+l.rotation}deg)`:''}">${esc(l.text)}</span>`})}).addTo(lblLayer);
   });
 }
 function drawCont(){
@@ -830,6 +833,9 @@ async function drawMap(){
   mapSized=!!$('map').offsetWidth;
   lmap.attributionControl.setPrefix('').addAttribution('지도: tarkov.dev · 데이터: json.tarkov.dev');
   lmap.fitBounds(b);
+  // 지도가 화면에 작게 보일 때는 탈출구를 점으로, 작은 지명은 숨겨서 겹치지 않게 합니다.
+  const far=()=>{const m=lmap,a=m.latLngToContainerPoint(b.getSouthWest()),c=m.latLngToContainerPoint(b.getNorthEast());$('map').classList.toggle('zfar',Math.max(Math.abs(c.x-a.x),Math.abs(c.y-a.y))<1100)};
+  lmap.on('zoomend',far);far();
   if(cfg.tilePath)L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds:b,maxNativeZoom:cfg.maxZoom,maxZoom:(cfg.maxZoom??5)+1}).addTo(lmap);
   svgEl=null;tileOver=null;
   let el=null;
