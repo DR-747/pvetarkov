@@ -26,7 +26,7 @@ header h1 b{color:var(--acc)}
 header .face{width:34px;height:34px;margin:-2px 0;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--acc);flex:none}
 .tag{font-size:12px;padding:2px 8px;border:1px solid var(--acc);color:var(--acc);border-radius:3px}
 #status{margin-left:auto;font-size:13px;color:var(--mute)}
-#reload,.tg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
+#reload,#cred,.tg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
 .tg[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 header{flex:none}
 .app{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
@@ -38,7 +38,7 @@ header{flex:none}
   .tg,.tag,#status{display:none}
   header{padding:8px 12px}
   header h1{font-size:22px}
-  #reload{margin-left:auto}
+  #cred{margin-left:auto}
   .app{grid-template-columns:minmax(0,1fr)}
   .app>aside,.app>.mapcol,.app>.side,.app.hideL>aside,.app.hideR>.side{display:none}
   .app[data-pane=list]>aside{display:flex;width:auto;border-right:0}
@@ -187,10 +187,29 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 .mapbar button i{font-style:normal;font-size:11px;margin-left:4px;padding:0 5px;border-radius:8px;background:var(--hot);color:#fff}
 .mapbar select{margin-left:auto;padding:5px 8px;background:#121309;border:1px solid var(--line);border-radius:4px;font-size:13px}
 #map{position:absolute;inset:0;background:#0d0e09}
+#credits{max-width:min(560px,92vw);max-height:86vh;padding:18px 20px;border:1px solid var(--acc);border-radius:8px;background:var(--panel);color:var(--ink)}
+#credits::backdrop{background:#000b}
+#credits h2{font-size:24px;color:var(--acc);margin-bottom:8px}
+#credits h3{font-size:16px;color:var(--acc);margin:12px 0 4px;letter-spacing:.03em}
+#credits p,#credits ul{margin:0;font-size:13px}
+#credits ul{padding-left:18px}
+#credits .close{margin-top:14px}
+#mapnote{position:absolute;z-index:1001;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#1f2118f2;font-size:12px;color:var(--mute)}
+.mapbar .ovs select{margin-left:0}
 .leaflet-container{background:#0d0e09;font:inherit}
 .leaflet-tooltip{background:#11120c;color:var(--ink);border:1px solid var(--acc);font-size:12px;max-width:260px;white-space:normal}
 .leaflet-overlay-pane svg .hidden-layer{display:none}
 .pinIcon div{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #0008}
+.mapbar .ovs{margin-left:auto;display:flex;gap:6px}
+.mapbar .ovs+select{margin-left:0}
+.mapbar button.ov{border-style:dashed;color:var(--mute)}
+.mapbar button.ov.on{background:none;border-style:solid;border-color:var(--acc);color:var(--acc)}
+.exIcon span,.lblIcon span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.5}
+.exIcon span{font-size:11px;font-weight:700;padding:0 5px;border:1px solid var(--c);color:var(--c);border-radius:3px;background:#11120ce6}
+.zfar .exIcon span{font-size:0;padding:0;width:11px;height:11px;border-radius:50%;background:var(--c);border:1.5px solid #11120c}
+.zfar .lblIcon span{font-size:11px!important}
+.zfar .lblIcon span.sm{display:none}
+.lblIcon span{font-weight:500;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none}
 .pinIcon.item div{border-radius:3px;transform:rotate(45deg)}
 .photos{padding:12px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .photos h3,.photos p{grid-column:1/-1}
@@ -211,7 +230,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
   <button id="tL" class="tg" type="button" title="퀘스트 목록 보이기/숨기기">목록</button>
   <span id="status">데이터 불러오는 중…</span>
-  <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="reload" type="button">새로고침</button>
+  <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="cred" type="button">크레딧</button><button id="reload" type="button">새로고침</button>
 </header>
 <div class="app">
 <aside>
@@ -251,6 +270,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
     <div class="chips" id="needBody"></div>
   </details>
       <div id="map"></div>
+      <div id="mapnote" hidden></div>
     </div>
 </main>
 <div class="side" id="side">
@@ -292,6 +312,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 </div>
 </div>
 <nav class="mnav" id="mnav"><button type="button" data-pane="list">목록</button><button type="button" data-pane="side">상세</button><button type="button" data-pane="map">지도</button></nav>
+<dialog id="credits" aria-label="크레딧"></dialog>
 <div id="lb" role="dialog" aria-label="사진 크게 보기"><img alt=""><p></p><button class="check" type="button">닫기</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -329,6 +350,20 @@ const FIG_CATS=[['pmc','PMC'],['scav','스캐브 / Scavs'],['trader','상인 / T
 const CONT={'dead-scav':['#e2683c','죽은 스캐브'],'plastic-suitcase':['#5fb3d9','여행 가방'],'duffle-bag':['#d9c27a','더플백']};
 const figHave=store.get('pve.fig',{}),contOn=new Set(store.get('pve.cont',[])),wikiImg={};
 let nameKo=id=>id,nameEn=id=>id,figCand=[],figs=null,figLoading=false,figErr=false,figMap='',figNeed={},contData=null,contLayer=null;
+// 지도 위에 덧그리는 것: ex 탈출구, lb 지명, sat 위성 지도
+const ovOn=new Set(store.get('pve.ov',['ex','lb']));
+// 지도 종류: draw 약도(기본), sat 위성, 그 밖에는 tarkov.dev에 실린 그림 지도의 key (2D, 3D)
+let mapStyle=store.get('pve.mstyle',{k:'draw'}),staticOn=false;
+const STATIC_URL=k=>[`https://tarkov.dev/maps/${k}.jpg`,`https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/public/maps/${k}.jpg`];
+function styleOf(cfg){
+  const s=mapStyle?.k||'draw',a=cfg?.alts||[];
+  if(s==='draw')return 'draw';
+  if(s==='sat')return cfg?.svgPath&&cfg?.tilePath?'sat':'draw';
+  return (a.find(x=>x.key===s)||a.find(x=>x.projection===mapStyle.p))?.key||'draw';
+}
+const altLabel=(a,mapKey)=>{const extra=a.key.replace(/^.*?-(2d|3d)-?/i,'').replace(/-/g,' ');return `${a.projection}${extra?' '+extra:''} 그림 지도 · ${a.author||''}`};
+const EXC={pmc:['#8fb36b','PMC'],scav:['#f0a640','Scav'],shared:['#5fb3d9','PMC·Scav 공용'],transit:['#c776d1','']};
+let trK=v=>v,exData=null,exLayer=null,lblLayer=null,mapDataP=null;
 document.querySelectorAll('#figs [data-c]').forEach(c=>c.checked=contOn.has(c.dataset.c));
 $('nScope').value=store.get('pve.nscope','map');$('need').open=store.get('pve.needOpen',innerWidth>900);
 
@@ -344,8 +379,9 @@ function cfgFrom(groups){
   const out={};
   for(const g of groups){
     const v=(g.maps||[]).find(m=>m.projection==='interactive');if(!v)continue;
-    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom']),
-      layers:(v.layers||[]).map(l=>pick(l,['name','svgLayer','tilePath','extents']))};
+    out[g.normalizedName]={...pick(v,['transform','coordinateRotation','bounds','svgPath','svgLayer','svgBounds','tilePath','tileSize','minZoom','maxZoom','labels','author','authorLink']),
+      layers:(v.layers||[]).map(l=>pick(l,['name','svgLayer','tilePath','extents'])),
+      alts:(g.maps||[]).filter(m=>m.projection!=='interactive'&&m.key).map(m=>pick(m,['key','projection','author','authorLink']))};
   }
   return out;
 }
@@ -368,6 +404,7 @@ async function load(force){
   await mapCfg;
   const ko={...ien,...ren,...men,...ten,...iko,...rko,...mko,...tko},en={...ien,...ren,...men,...ten};
   const K=v=>ko[v]??en[v]??v,E=v=>en[v]??v;
+  trK=K;
   const item=id=>({id,name:K(id+' Name')});
   nameKo=id=>K(id+' Name');nameEn=id=>E(id+' Name');
   figCand=Object.keys(ien).filter(k=>k.endsWith(' Name')&&/figurine$/i.test(ien[k])).map(k=>k.slice(0,-5));
@@ -716,15 +753,46 @@ function renderFigs(){
   loadWikiImgs($('gBody'));
 }
 // 피규어가 나오는 컨테이너 위치 (tarkov.dev 지도 데이터, 처음 켤 때만 받음)
-async function loadCont(){
-  const d=await getJSON('maps',false,()=>{}),type={};
-  Object.values(d.lootContainers).forEach(c=>type[c.id]=c.normalizedName);
-  contData={};
-  Object.values(d.maps).forEach(m=>{const k=mkey(m.id);if(!k||contData[k])return;contData[k]=(m.lootContainers||[]).map(l=>({n:type[l.lootContainer],p:l.position})).filter(c=>CONT[c.n]&&c.p)});
+// tarkov.dev 지도 데이터를 한 번만 받아 컨테이너와 탈출구를 뽑습니다.
+function loadCont(){
+  return mapDataP??=(async()=>{
+    const d=await getJSON('maps',false,()=>{}),type={},cd={},xd={};
+    Object.values(d.lootContainers).forEach(c=>type[c.id]=c.normalizedName);
+    Object.values(d.maps).forEach(m=>{
+      const k=mkey(m.id);if(!k||cd[k])return;
+      cd[k]=(m.lootContainers||[]).map(l=>({n:type[l.lootContainer],p:l.position})).filter(c=>CONT[c.n]&&c.p);
+      xd[k]=[...(m.extracts||[]).map(e=>({name:trK(e.name),f:e.faction||'',p:e.position,outline:e.outline})),
+        ...(m.transits||[]).map(e=>({name:trK(e.description),f:'transit',p:e.position,outline:e.outline}))].filter(x=>x.p);
+    });
+    contData=cd;exData=xd;
+  })().catch(e=>{mapDataP=null;throw e});
+}
+function drawEx(){
+  if(exLayer){exLayer.remove();exLayer=null}
+  if(!lmap||staticOn||!ovOn.has('ex'))return;
+  if(!exData){loadCont().then(drawEx).catch(e=>{console.error(e);$('status').textContent='탈출구 위치를 못 불러왔어요'});return}
+  exLayer=L.layerGroup().addTo(lmap);
+  (exData[curMap]||[]).forEach(x=>{
+    const [col,who]=EXC[x.f]||['#a39f8b',''];
+    if(x.outline?.length>2)L.polygon(x.outline.map(v=>[v.z,v.x]),{color:col,weight:1,fillOpacity:.25,interactive:false}).addTo(exLayer);
+    L.marker(pos(x.p),{zIndexOffset:-200,icon:L.divIcon({className:'exIcon',html:`<span style="--c:${col}">${esc(x.name)}</span>`,iconSize:[0,0]})})
+      .bindTooltip(`<b>${esc(x.name)}</b><br>${x.f==='transit'?'다른 지도로 이동':'탈출구'}${who?' · '+who:''} · 높이 ${x.p.y.toFixed(1)}`).addTo(exLayer);
+  });
+}
+function drawLabels(){
+  if(lblLayer){lblLayer.remove();lblLayer=null}
+  const cfg=maps[curMap]?.cfg;
+  if(!lmap||staticOn||!ovOn.has('lb')||!cfg?.labels?.length)return;
+  lblLayer=L.layerGroup().addTo(lmap);
+  cfg.labels.forEach(l=>{
+    if(!l.text||!l.position)return;
+    L.marker([l.position[1],l.position[0]],{interactive:false,keyboard:false,zIndexOffset:-400,icon:L.divIcon({className:'lblIcon',iconSize:[0,0],
+      html:`<span class="${(l.size||100)<100?'sm':''}" style="font-size:${Math.round(13*(l.size||100)/100)}px${l.rotation?`;transform:translate(-50%,-50%) rotate(${+l.rotation}deg)`:''}">${esc(l.text)}</span>`})}).addTo(lblLayer);
+  });
 }
 function drawCont(){
   if(contLayer){contLayer.remove();contLayer=null}
-  if(!lmap||!contOn.size)return;
+  if(!lmap||staticOn||!contOn.size)return;
   if(!contData){loadCont().then(drawCont).catch(e=>{console.error(e);$('status').textContent='컨테이너 위치를 못 불러왔어요'});return}
   contLayer=L.layerGroup().addTo(lmap);
   (contData[curMap]||[]).forEach(c=>{if(contOn.has(c.n))L.circleMarker(pos(c.p),{radius:4,color:'#000',weight:1,fillColor:CONT[c.n][0],fillOpacity:.9}).bindTooltip(`${CONT[c.n][1]} · 높이 ${c.p.y.toFixed(1)}`).addTo(contLayer)});
@@ -771,8 +839,11 @@ function renderMapBar(){
   const cfg=maps[curMap]?.cfg;
   checked.forEach(id=>byId[id]?.pts.forEach(p=>{cnt[p.map]=(cnt[p.map]||0)+1;if(cfg&&p.map===curMap){const i=layerOf(cfg,p.p);fl[i]=(fl[i]||0)+1}}));
   const n=i=>fl[i]?` (${fl[i]})`:'';
+  const st=styleOf(cfg),pic=st!=='draw'&&st!=='sat';
+  const styles=cfg?[['draw',cfg.svgPath?'약도':'기본 지도'],...(cfg.svgPath&&cfg.tilePath?[['sat','위성 지도']]:[]),...(cfg.alts||[]).map(a=>[a.key,altLabel(a),a.projection])]:[];
   $('mapbar').innerHTML=ms.filter((m,i,a)=>a.findIndex(x=>x.cfg===m.cfg&&x.name===m.name)===i).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name)).map(m=>`<button type="button" data-m="${esc(m.id)}" class="${m.id===curMap?'on':''}">${esc(m.name)}${cnt[m.id]?`<i>${cnt[m.id]}</i>`:''}</button>`).join('')+
-   (cfg?.layers?.length?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'');
+   `<span class="ovs">${pic?'':`<button type="button" data-ov="ex" class="ov${ovOn.has('ex')?' on':''}" title="탈출구와 다른 지도로 가는 이동 지점">탈출구</button>${cfg?.labels?.length?`<button type="button" data-ov="lb" class="ov${ovOn.has('lb')?' on':''}" title="장소 이름">지명</button>`:''}`}${styles.length>1?`<select id="mstyle" aria-label="지도 종류" title="지도 종류">${styles.map(([v,l,pj])=>`<option value="${esc(v)}" data-p="${esc(pj||'')}"${v===st?' selected':''}>${esc(l)}</option>`).join('')}</select>`:''}</span>`+
+   (cfg?.layers?.length&&!pic?`<select id="floor" aria-label="층"><option value="-1">기본 층${n(-1)}</option>${cfg.layers.map((l,i)=>`<option value="${i}"${i===curFloor?' selected':''}>${esc(floorName(l.name))}${n(i)}</option>`).join('')}</select>`:'');
   renderNeed();
 }
 
@@ -781,22 +852,40 @@ async function drawMap(){
   const m=maps[curMap];if(!m?.cfg)return;
   const cfg=m.cfg,tok=++drawTok;
   if(lmap){lmap.remove();lmap=null}
+  const st=styleOf(cfg),alt=(cfg.alts||[]).find(a=>a.key===st);
+  staticOn=!!alt;$('mapnote').hidden=!alt;
+  if(alt){
+    // 그림 지도: 좌표가 없는 이미지라서 마커, 탈출구, 층은 표시하지 않습니다.
+    markerLayer=null;svgEl=null;tileOver=null;contLayer=exLayer=lblLayer=null;markersByObj={};marks=[];
+    $('map').classList.remove('zfar');
+    $('mapnote').innerHTML=`그림 지도 · 제작 ${alt.authorLink?`<a href="${esc(alt.authorLink)}" target="_blank" rel="noopener">${esc(alt.author)}</a>`:esc(alt.author||'')} · tarkov.dev 제공 · 퀘스트 마커와 탈출구 표시는 약도와 위성 지도에서만 됩니다`;
+    lmap=L.map('map',{crs:L.CRS.Simple,minZoom:-5,maxZoom:2,zoomSnap:.25,attributionControl:false});
+    lmap.setView([0,0],-3);mapSized=true;
+    const urls=STATIC_URL(alt.key),im=new Image();let i=0;
+    im.onload=()=>{if(tok!==drawTok)return;const bb=[[0,0],[im.naturalHeight,im.naturalWidth]];L.imageOverlay(im.src,bb).addTo(lmap);lmap.invalidateSize();lmap.fitBounds(bb)};
+    im.onerror=()=>{if(tok!==drawTok)return;if(++i<urls.length)im.src=urls[i];else $('status').textContent='그림 지도를 못 불러왔어요'};
+    im.src=urls[0];
+    return;
+  }
   const b=bnds(cfg.bounds);
   lmap=L.map('map',{crs:project(cfg),minZoom:-2,maxZoom:(cfg.maxZoom??5)+1,zoomSnap:.25,attributionControl:true});
   mapSized=!!$('map').offsetWidth;
-  lmap.attributionControl.setPrefix('').addAttribution('지도: tarkov.dev · 데이터: json.tarkov.dev');
+  lmap.attributionControl.setPrefix('').addAttribution(`지도: ${cfg.author?esc(cfg.author)+' · ':''}tarkov.dev · 데이터: json.tarkov.dev`);
   lmap.fitBounds(b);
+  // 지도가 화면에 작게 보일 때는 탈출구를 점으로, 작은 지명은 숨겨서 겹치지 않게 합니다.
+  const far=()=>{const m=lmap,a=m.latLngToContainerPoint(b.getSouthWest()),c=m.latLngToContainerPoint(b.getNorthEast());$('map').classList.toggle('zfar',Math.max(Math.abs(c.x-a.x),Math.abs(c.y-a.y))<1100)};
+  lmap.on('zoomend',far);far();
   if(cfg.tilePath)L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds:b,maxNativeZoom:cfg.maxZoom,maxZoom:(cfg.maxZoom??5)+1}).addTo(lmap);
   svgEl=null;tileOver=null;
   let el=null;
-  if(cfg.svgPath){
+  if(cfg.svgPath&&st!=='sat'){
     el=document.createElementNS('http://www.w3.org/2000/svg','svg');
     L.svgOverlay(el,bnds(cfg.svgBounds)||b,{interactive:false}).addTo(lmap);
   }
   markerLayer=L.layerGroup().addTo(lmap);
   drawMarkers();
   setFloor(curFloor);
-  contLayer=null;drawCont();
+  contLayer=exLayer=lblLayer=null;drawCont();drawEx();drawLabels();
   if(!el)return;
   const file=cfg.svgPath.split('/').pop();
   let txt=null;
@@ -838,7 +927,7 @@ function styleMarkers(){
 }
 
 function setFloor(i){
-  const cfg=maps[curMap]?.cfg;if(!cfg||!lmap)return;
+  const cfg=maps[curMap]?.cfg;if(!cfg||!lmap||staticOn)return;
   curFloor=cfg.layers?.[i]?i:-1;
   const l=cfg.layers?.[curFloor];
   if(svgEl){svgEl.querySelectorAll(':scope>g[id]').forEach(g=>{const base=g.id===cfg.svgLayer||g.dataset.keepWithGroup===cfg.svgLayer;g.classList.toggle('hidden-layer',!(base||(l&&(g.id===l.svgLayer||g.dataset.keepWithGroup===l.svgLayer))))})}
@@ -850,6 +939,7 @@ function setFloor(i){
 function focusObj(oid){
   const t=byId[active];if(!t)return;
   const pts=t.pts.filter(p=>p.o.id===oid);if(!pts.length)return;
+  if(staticOn){mapStyle={k:'draw'};store.set('pve.mstyle',mapStyle);renderMapBar();drawMap()}
   if(!checked.has(t.id))toggle(t.id);
   const go=()=>{
     const ms=markersByObj[oid]||[];if(!ms.length)return;
@@ -982,8 +1072,24 @@ $('ibody').addEventListener('change',e=>{
   renderNeed();
 });
 $('ibody').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
-$('mapbar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===curMap)return;curMap=b.dataset.m;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap()});
-$('mapbar').addEventListener('change',e=>{if(e.target.id==='floor')setFloor(+e.target.value)});
+$('mapbar').addEventListener('click',e=>{
+  const v=e.target.closest('[data-ov]');
+  if(v){
+    const k=v.dataset.ov;ovOn.has(k)?ovOn.delete(k):ovOn.add(k);store.set('pve.ov',[...ovOn]);renderMapBar();
+    if(k==='ex')drawEx();else drawLabels();
+    return;
+  }
+  const b=e.target.closest('[data-m]');if(!b||b.dataset.m===curMap)return;curMap=b.dataset.m;curFloor=-1;store.set('pve.map',curMap);renderMapBar();drawMap()});
+$('mapbar').addEventListener('change',e=>{
+  if(e.target.id==='floor')return setFloor(+e.target.value);
+  if(e.target.id!=='mstyle')return;
+  // 약도와 위성 지도 사이를 오갈 때는 보던 위치를 유지합니다.
+  const was=staticOn,o=e.target.selectedOptions[0],keep=lmap&&!was?[lmap.getCenter(),lmap.getZoom()]:null;
+  mapStyle={k:o.value,p:o.dataset.p||undefined};store.set('pve.mstyle',mapStyle);
+  if(o.dataset.p)curFloor=-1;
+  renderMapBar();drawMap();
+  if(keep&&!staticOn)lmap.setView(keep[0],keep[1],{animate:false});
+});
 $('photos').addEventListener('click',e=>{const f=e.target.closest('figure');if(!f)return;const p=photoCache[active]?.[+f.dataset.i];if(!p)return;const lb=$('lb');lb.querySelector('img').src=p.full;lb.querySelector('img').referrerPolicy='no-referrer';lb.querySelector('p').textContent=p.cap;lb.classList.add('on')});
 $('lb').addEventListener('click',()=>$('lb').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
@@ -994,7 +1100,7 @@ let mapSized=true;
 function fitMap(){
   if(!lmap)return;
   lmap.invalidateSize();
-  if(!mapSized&&$('map').offsetWidth){mapSized=true;lmap.fitBounds(bnds(maps[curMap].cfg.bounds))}
+  if(!mapSized&&!staticOn&&$('map').offsetWidth){mapSized=true;lmap.fitBounds(bnds(maps[curMap].cfg.bounds))}
 }
 function setPane(p){
   app.dataset.pane=p;
@@ -1019,6 +1125,28 @@ $('tL').addEventListener('click',()=>{const h=!app.classList.contains('hideL');s
 $('tR').addEventListener('click',()=>{const h=!app.classList.contains('hideR');setSide('hideR',h);store.set('pve.hideR',h)});
 $('mnav').addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)setPane(b.dataset.pane)});
 addEventListener('resize',()=>setTimeout(fitMap,0));
+// ---------- 크레딧 ----------
+function showCredits(){
+  // 지도 제작자는 지금 쓰는 지도 설정에서 모읍니다.
+  const who=new Map();
+  const add=(a,link,what)=>{if(!a)return;const w=who.get(a)||{link,what:new Set()};w.link||=link;w.what.add(what);who.set(a,w)};
+  Object.values(MAPCFG).forEach(c=>{add(c.author,c.authorLink,'약도·위성 지도');(c.alts||[]).forEach(x=>add(x.author,x.authorLink,x.projection+' 그림 지도'))});
+  const ext=(u,s)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`;
+  $('credits').innerHTML=`<h2>크레딧</h2>
+  <p>이 사이트는 팬이 만든 비공식 도구이며 Battlestate Games와 관련이 없습니다. Escape from Tarkov의 이름과 게임 자료의 권리는 Battlestate Games에 있습니다.</p>
+  <h3>데이터</h3><ul>
+    <li>퀘스트, 아이템, 탈출구, 지도 설정과 지도 타일: ${ext('https://tarkov.dev','tarkov.dev')} (${ext('https://github.com/the-hideout','the-hideout')})</li>
+    <li>위치 사진, 피규어 스폰 위치: ${ext('https://escapefromtarkov.fandom.com','Escape from Tarkov Wiki')} (CC BY-NC-SA)</li>
+  </ul>
+  <h3>지도 제작</h3><ul>${[...who].map(([a,w])=>`<li>${w.link?ext(w.link,a):esc(a)} · ${esc([...w.what].join(', '))}</li>`).join('')||'<li>tarkov.dev</li>'}</ul>
+  <p>그림 지도는 각 제작자의 작품이며 tarkov.dev가 제공하는 이미지를 그대로 불러옵니다.</p>
+  <h3>사용한 것</h3><ul><li>${ext('https://leafletjs.com','Leaflet')} (지도 표시)</li></ul>
+  <h3>만든 사람</h3><ul><li>${ext('https://github.com/DR-747','DR-747')}, ${ext('https://github.com/ndr32','ndr32')} · ${ext('https://github.com/DR-747/pvetarkov','GitHub 저장소')}</li></ul>
+  <button class="check close" type="button">닫기</button>`;
+  $('credits').showModal();
+}
+$('cred').addEventListener('click',showCredits);
+$('credits').addEventListener('click',e=>{if(e.target===$('credits')||e.target.closest('.close'))$('credits').close()});
 $('reload').addEventListener('click',()=>load(true).catch(err));
 function err(e){console.error(e);
   $('status').textContent='불러오기 실패: '+e.message;
