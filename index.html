@@ -45,6 +45,12 @@ header{flex:none}
 .app>.side{width:clamp(340px,32vw,520px);display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
 .app.hideL>aside,.app.hideR>.side{display:none}
 .mnav{display:none}
+@media(min-width:901px){
+  header{flex-wrap:nowrap}
+  header>*{flex:none;white-space:nowrap}
+  #status{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
+}
+@media(min-width:901px) and (max-width:1100px){.tag{display:none}}
 @media(max-width:900px){
   .tg,.tag,#status{display:none}
   header{padding:8px 12px}
