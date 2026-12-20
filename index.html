@@ -35,6 +35,7 @@ header h1{font-size:30px;letter-spacing:.01em}
 header h1 b{color:var(--acc)}
 header .face{width:34px;height:34px;margin:-2px 0;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--acc);flex:none}
 .tag{font-size:12px;padding:2px 8px;border:1px solid var(--acc);color:var(--acc);border-radius:3px}
+.warn{font-size:12px;font-weight:500;padding:2px 8px;border:1px solid var(--hot);color:var(--hot);border-radius:3px}
 #status{margin-left:auto;font-size:13px;color:var(--mute)}
 #reload,#cred,.tg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px}
 .tg[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
@@ -238,6 +239,7 @@ ul.plain{margin:0;padding-left:18px;font-size:14px}
 <header>
   <img class="face" src="header.jpg" alt="" width="34" height="34">
   <h1>TARKOV <b>PvE</b> 퀘스트 맵</h1><span class="tag">gameMode: pve</span>
+  <span class="warn">타르코프 위키에서 다시 검증할것!</span>
   <button id="tL" class="tg" type="button" title="퀘스트 목록 보이기/숨기기">목록</button>
   <span id="status">데이터 불러오는 중…</span>
   <button id="tR" class="tg" type="button" title="오른쪽 패널 보이기/숨기기">패널</button><button id="cred" type="button">크레딧</button><button id="reload" type="button">새로고침</button>
